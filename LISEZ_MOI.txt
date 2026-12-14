@@ -8,7 +8,7 @@ Installation / mise à jour Netlify :
 3. Vérifier que le site est public et accessible en HTTPS.
 4. Fermer complètement l'application sur Android puis la rouvrir.
 
-Améliorations v22 :
+Améliorations v23 :
 - Quantités d'ingrédients inconnues clairement signalées ; suppression du fallback fictif de 200 g.
 - Correspondance des ingrédients sans distinction d'accents et de casse.
 - Budget calculé sur les dépenses de la semaine courante (lundi à dimanche), sans effacer l'historique.
@@ -16,7 +16,7 @@ Améliorations v22 :
 - Chargement et enregistrement local plus robustes en cas de données illisibles ou de stockage indisponible.
 - Sauvegarde exportée avec version et date ; restauration compatible avec les anciennes sauvegardes et contrôlée avant remplacement.
 - Icône HTML corrigée : utilisation de l'icône PNG présente dans l'archive.
-- Service worker v22 avec activation immédiate et cache actualisé.
+- Service worker v23 avec activation immédiate et cache actualisé.
 
 Important : certaines fiches de plats et desserts restent indicatives. Les quantités inconnues sont affichées comme telles et ne sont pas inventées. Les prix restent des estimations et ne sont pas des tarifs de magasins vérifiés.
 
