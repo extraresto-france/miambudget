@@ -15,6 +15,10 @@ header{background:linear-gradient(135deg,var(--green),#456f4a);color:white;paddi
 .top{display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;gap:5px}
 .brand-logo{display:block;width:min(100%,470px);height:auto;max-height:126px;object-fit:contain}
 .sub{opacity:.92;font-size:13px;font-weight:600;letter-spacing:.15px;margin-top:0}
+.install-app-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;margin-top:12px;padding:10px 16px;border:1px solid rgba(255,255,255,.75);border-radius:999px;background:#fff;color:#315b48;font-weight:800;font-size:14px;box-shadow:0 2px 8px rgba(0,0,0,.12)}
+.install-app-btn:active{transform:scale(.98)}
+.install-help{max-width:320px;margin:7px auto 0;color:rgba(255,255,255,.88);font-size:11px;line-height:1.35}
+
 main{max-width:680px;margin:auto;padding:16px 15px 100px}.hero{background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:17px;margin-top:-3px;box-shadow:0 5px 18px #253b2d0b}
 .row{display:flex;gap:10px;align-items:center}.between{justify-content:space-between}.metric{flex:1}.metric strong{display:block;font-size:25px;color:var(--green)}.metric small{color:var(--muted)}
 nav{position:fixed;bottom:0;left:0;right:0;background:#fffdf8;border-top:1px solid var(--line);display:flex;justify-content:space-around;padding:9px 3px calc(9px + env(safe-area-inset-bottom));z-index:5}
@@ -89,7 +93,9 @@ footer{text-align:center;color:var(--muted);font-size:11px;margin:25px 0}
 </style>
 </head>
 <body>
-<header><div class="top"><img class="brand-logo" src="miambudget-logo.png" alt="MiamBudget — cuisine et budget maîtrisé"><div class="sub">Mieux manger, sans dépasser son budget</div></div></header>
+<header><div class="top"><img class="brand-logo" src="miambudget-logo.png" alt="MiamBudget — cuisine et budget maîtrisé"><div class="sub">Mieux manger, sans dépasser son budget</div>
+<button id="install-app-btn" class="install-app-btn" type="button" onclick="installApp()">⬇ Installer l’application</button>
+<div class="install-help" id="install-help">Installe MiamBudget sur ton téléphone pour le retrouver comme une application.</div></div></header>
 <main>
 <section id="home">
 <div class="hero">
@@ -128,7 +134,7 @@ footer{text-align:center;color:var(--muted);font-size:11px;margin:25px 0}
 </section>
 <section id="budget" class="hidden"><h2>Mon budget</h2><div class="card"><label>Budget par personne et par semaine (€)</label><input id="perperson-input" type="number" min="0" step="1"><div class="muted" id="budget-total-preview"></div><label>Nombre de personnes</label><input id="people-input" type="number" min="1" max="15"><button onclick="saveSettings()">Enregistrer les paramètres</button></div><div class="card"><h3>Ajouter une dépense</h3><label>Libellé</label><input id="expense-name" placeholder="Ex. courses au supermarché"><label>Montant (€)</label><input id="expense-amount" type="number" min="0" step=".01" placeholder="0,00"><button onclick="addExpense()">Ajouter la dépense</button></div><div class="card"><strong>Dépenses de la semaine</strong><div class="muted" id="week-period"></div><p class="muted">Le solde hebdomadaire tient compte des achats datés du lundi au dimanche de la semaine en cours. Les dépenses précédentes restent dans l’historique.</p></div><div id="expense-list"></div></section>
 <section id="settings" class="hidden"><h2>Paramètres & sauvegarde</h2><div class="card"><label>Nombre de personnes</label><input id="people-setting" type="number" min="1" max="15"><label>Budget par personne et par semaine (€)</label><input id="perperson-setting" type="number" min="0" step="1"><div class="muted" id="budget-setting-preview"></div><button onclick="saveSettings()">Enregistrer</button></div><div class="card"><h3>💾 Sauvegarder mes données</h3><p class="muted">Télécharge une copie de tes menus, paramètres et dépenses pour les restaurer plus tard.</p><div class="actions"><button onclick="backup()">Exporter ma sauvegarde</button><label class="btn secondary" style="display:inline-block">Importer une sauvegarde<input type="file" accept="application/json" onchange="restore(event)" style="display:none"></label></div></div><div class="card"><p class="muted">Les données restent dans le stockage local de ce navigateur. Si tu effaces les données de Chrome ou changes de téléphone, pense à restaurer une sauvegarde.</p></div></section>
-<footer>MiamBudget • Version 24 • Données conservées sur cet appareil</footer>
+<footer>MiamBudget • Version 25 • Données conservées sur cet appareil</footer>
 </main>
 <nav>
 <button class="active" data-page="home" onclick="show('home')"><b>⌂</b>Accueil</button>
@@ -852,5 +858,50 @@ render();
 ["people-input","perperson-input"].forEach(id=>document.getElementById(id).addEventListener("input",()=>updateBudgetPreview("main")));
 ["people-setting","perperson-setting"].forEach(id=>document.getElementById(id).addEventListener("input",()=>updateBudgetPreview("settings")));
 </script>
+<script>
+let deferredInstallPrompt = null;
+const installButton = document.getElementById("install-app-btn");
+const installHelp = document.getElementById("install-help");
+
+window.addEventListener("beforeinstallprompt", (event) => {
+  event.preventDefault();
+  deferredInstallPrompt = event;
+  if (installButton) installButton.textContent = "⬇ Installer l’application";
+});
+
+window.addEventListener("appinstalled", () => {
+  deferredInstallPrompt = null;
+  if (installButton) {
+    installButton.textContent = "✓ Application installée";
+    installButton.disabled = true;
+  }
+  if (installHelp) installHelp.textContent = "MiamBudget est installé sur ton téléphone.";
+});
+
+async function installApp() {
+  if (deferredInstallPrompt) {
+    deferredInstallPrompt.prompt();
+    const choice = await deferredInstallPrompt.userChoice;
+    deferredInstallPrompt = null;
+    if (choice && choice.outcome === "accepted") {
+      if (installHelp) installHelp.textContent = "Installation lancée. Tu retrouveras MiamBudget sur ton écran d’accueil.";
+    } else {
+      if (installHelp) installHelp.textContent = "Tu peux installer l’application quand tu le souhaites avec ce bouton.";
+    }
+    return;
+  }
+  if (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches) {
+    if (installButton) {
+      installButton.textContent = "✓ Application installée";
+      installButton.disabled = true;
+    }
+    if (installHelp) installHelp.textContent = "MiamBudget est déjà installé.";
+    return;
+  }
+  if (installHelp) installHelp.textContent = "Dans Chrome sur Android : ouvre le menu ⋮ en haut à droite, puis choisis « Installer l’application » ou « Ajouter à l’écran d’accueil ». Si l’option n’apparaît pas, recharge la page et réessaie.";
+  alert("Pour installer MiamBudget : dans Chrome sur Android, ouvre le menu ⋮ puis choisis « Installer l’application » ou « Ajouter à l’écran d’accueil ».");
+}
+</script>
+
 <script>if ("serviceWorker" in navigator) { window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js").catch(console.error)); }</script>
 </body></html>

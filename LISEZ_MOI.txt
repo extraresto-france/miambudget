@@ -23,3 +23,11 @@ Important : certaines fiches de plats et desserts restent indicatives. Les quant
 Les données restent stockées localement dans le navigateur de l'appareil. Faire une sauvegarde avant toute opération de nettoyage ou changement de téléphone.
 
 Version 24 : correction de la normalisation des noms d’ingrédients et ajout des quantités indicatives manquantes pour les 100 desserts (base 4 personnes, ajustée selon le nombre de convives).
+
+
+VERSION 25 — BOUTON D'INSTALLATION
+- Ajout d'un bouton « Installer l'application » dans l'en-tête.
+- Sur Android/Chrome, le bouton déclenche la fenêtre d'installation native lorsque le navigateur la propose.
+- Si l'installation native n'est pas disponible, le bouton affiche les étapes via le menu Chrome (⋮).
+- Après installation, l'application indique qu'elle est installée.
+- Hébergement GitHub Pages : conserver les fichiers à la racine du dépôt.

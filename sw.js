@@ -1,4 +1,4 @@
-const CACHE='miambudget-v24';
+const CACHE='miambudget-v25';
 const FILES=['./','./index.html','./manifest.webmanifest','./icon-192.png','./icon-512.png','./icon-maskable-512.png','./miambudget-logo.png'];
 self.addEventListener('install',event=>{event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(FILES)).then(()=>self.skipWaiting()));});
 self.addEventListener('activate',event=>{event.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(key=>key.startsWith('miambudget-')&&key!==CACHE).map(key=>caches.delete(key)))).then(()=>self.clients.claim()));});
