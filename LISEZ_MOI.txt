@@ -31,3 +31,10 @@ VERSION 25 — BOUTON D'INSTALLATION
 - Si l'installation native n'est pas disponible, le bouton affiche les étapes via le menu Chrome (⋮).
 - Après installation, l'application indique qu'elle est installée.
 - Hébergement GitHub Pages : conserver les fichiers à la racine du dépôt.
+
+
+VERSION 26 — NOUVELLE IDENTITÉ VISUELLE
+- Nouveau logo illustré : panier de courses, produits frais, calculatrice avec symbole euro et liste des fonctions.
+- Remplacement des icônes Android 192 px, 512 px et maskable.
+- Nouveau visuel dans l'en-tête de l'application.
+- Cache PWA mis à jour en miambudget-v26 pour forcer le chargement des nouvelles icônes.

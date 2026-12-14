@@ -13,7 +13,7 @@
 *{box-sizing:border-box}body{margin:0;background:var(--cream);color:var(--ink);font:16px system-ui,-apple-system,Segoe UI,sans-serif}
 header{background:linear-gradient(135deg,var(--green),#456f4a);color:white;padding:25px 20px 23px;border-radius:0 0 24px 24px;box-shadow:0 4px 16px rgba(25,55,30,.14)}
 .top{display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;gap:5px}
-.brand-logo{display:block;width:min(100%,470px);height:auto;max-height:126px;object-fit:contain}
+.brand-logo{display:block;width:148px;height:148px;max-width:48vw;object-fit:contain;border-radius:22px}
 .sub{opacity:.92;font-size:13px;font-weight:600;letter-spacing:.15px;margin-top:0}
 .install-app-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;margin-top:12px;padding:10px 16px;border:1px solid rgba(255,255,255,.75);border-radius:999px;background:#fff;color:#315b48;font-weight:800;font-size:14px;box-shadow:0 2px 8px rgba(0,0,0,.12)}
 .install-app-btn:active{transform:scale(.98)}
@@ -93,7 +93,7 @@ footer{text-align:center;color:var(--muted);font-size:11px;margin:25px 0}
 </style>
 </head>
 <body>
-<header><div class="top"><img class="brand-logo" src="miambudget-logo.png" alt="MiamBudget — cuisine et budget maîtrisé"><div class="sub">Mieux manger, sans dépasser son budget</div>
+<header><div class="top"><img class="brand-logo" src="miambudget-logo.png" alt="MiamBudget — panier de courses et budget familial"><div class="sub">Mieux manger, sans dépasser son budget</div>
 <button id="install-app-btn" class="install-app-btn" type="button" onclick="installApp()">⬇ Installer l’application</button>
 <div class="install-help" id="install-help">Installe MiamBudget sur ton téléphone pour le retrouver comme une application.</div></div></header>
 <main>
@@ -134,7 +134,7 @@ footer{text-align:center;color:var(--muted);font-size:11px;margin:25px 0}
 </section>
 <section id="budget" class="hidden"><h2>Mon budget</h2><div class="card"><label>Budget par personne et par semaine (€)</label><input id="perperson-input" type="number" min="0" step="1"><div class="muted" id="budget-total-preview"></div><label>Nombre de personnes</label><input id="people-input" type="number" min="1" max="15"><button onclick="saveSettings()">Enregistrer les paramètres</button></div><div class="card"><h3>Ajouter une dépense</h3><label>Libellé</label><input id="expense-name" placeholder="Ex. courses au supermarché"><label>Montant (€)</label><input id="expense-amount" type="number" min="0" step=".01" placeholder="0,00"><button onclick="addExpense()">Ajouter la dépense</button></div><div class="card"><strong>Dépenses de la semaine</strong><div class="muted" id="week-period"></div><p class="muted">Le solde hebdomadaire tient compte des achats datés du lundi au dimanche de la semaine en cours. Les dépenses précédentes restent dans l’historique.</p></div><div id="expense-list"></div></section>
 <section id="settings" class="hidden"><h2>Paramètres & sauvegarde</h2><div class="card"><label>Nombre de personnes</label><input id="people-setting" type="number" min="1" max="15"><label>Budget par personne et par semaine (€)</label><input id="perperson-setting" type="number" min="0" step="1"><div class="muted" id="budget-setting-preview"></div><button onclick="saveSettings()">Enregistrer</button></div><div class="card"><h3>💾 Sauvegarder mes données</h3><p class="muted">Télécharge une copie de tes menus, paramètres et dépenses pour les restaurer plus tard.</p><div class="actions"><button onclick="backup()">Exporter ma sauvegarde</button><label class="btn secondary" style="display:inline-block">Importer une sauvegarde<input type="file" accept="application/json" onchange="restore(event)" style="display:none"></label></div></div><div class="card"><p class="muted">Les données restent dans le stockage local de ce navigateur. Si tu effaces les données de Chrome ou changes de téléphone, pense à restaurer une sauvegarde.</p></div></section>
-<footer>MiamBudget • Version 25 • Données conservées sur cet appareil</footer>
+<footer>MiamBudget • Version 26 • Données conservées sur cet appareil</footer>
 </main>
 <nav>
 <button class="active" data-page="home" onclick="show('home')"><b>⌂</b>Accueil</button>
