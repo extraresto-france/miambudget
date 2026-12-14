@@ -1,0 +1,882 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#315b48">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png" type="image/png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>MiamBudget</title>
+<style>
+:root{--green:#315b48;--green2:#47765d;--cream:#f6f2e9;--paper:#fffdf8;--ink:#24352b;--muted:#758078;--line:#e7e2d7;--orange:#d98a45;--red:#b85b4b}
+*{box-sizing:border-box}body{margin:0;background:var(--cream);color:var(--ink);font:16px system-ui,-apple-system,Segoe UI,sans-serif}
+header{background:linear-gradient(135deg,var(--green),#456f4a);color:white;padding:25px 20px 23px;border-radius:0 0 24px 24px;box-shadow:0 4px 16px rgba(25,55,30,.14)}
+.top{display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;gap:5px}
+.brand-logo{display:block;width:min(100%,470px);height:auto;max-height:126px;object-fit:contain}
+.sub{opacity:.92;font-size:13px;font-weight:600;letter-spacing:.15px;margin-top:0}
+main{max-width:680px;margin:auto;padding:16px 15px 100px}.hero{background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:17px;margin-top:-3px;box-shadow:0 5px 18px #253b2d0b}
+.row{display:flex;gap:10px;align-items:center}.between{justify-content:space-between}.metric{flex:1}.metric strong{display:block;font-size:25px;color:var(--green)}.metric small{color:var(--muted)}
+nav{position:fixed;bottom:0;left:0;right:0;background:#fffdf8;border-top:1px solid var(--line);display:flex;justify-content:space-around;padding:9px 3px calc(9px + env(safe-area-inset-bottom));z-index:5}
+nav button{background:none;border:0;color:var(--muted);font-size:11px;padding:5px 7px;display:grid;gap:3px;justify-items:center}nav button b{font-size:20px;font-weight:500}nav button.active{color:var(--green);font-weight:800}
+h2{font-size:19px;margin:22px 2px 11px}h3{font-size:16px;margin:0 0 6px}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:15px;margin:10px 0}
+button,.btn{border:0;border-radius:12px;padding:12px 15px;background:var(--green);color:white;font-weight:700;font-size:14px;cursor:pointer}
+button.secondary{background:#e8eee8;color:var(--green)}button.light{background:#f4eadc;color:#79522f}button.danger{background:#f7e9e5;color:var(--red)}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.muted{color:var(--muted);font-size:13px}.tag{display:inline-block;background:#e8eee8;color:var(--green);padding:4px 8px;border-radius:20px;font-size:11px;font-weight:700}
+.meal{display:flex;justify-content:space-between;gap:10px;align-items:center}.meal .name{font-weight:700}.meal small{display:block;color:var(--muted);margin-top:3px}
+input,select,textarea{width:100%;padding:11px;border:1px solid var(--line);border-radius:10px;background:white;color:var(--ink);font:inherit;margin:5px 0 12px}
+label{font-size:13px;font-weight:700;color:#56645b}
+.check{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}.check input{width:20px;height:20px;margin:0}
+.progress{height:9px;background:#e9e5dc;border-radius:20px;overflow:hidden;margin:10px 0}.progress span{display:block;height:100%;background:var(--green2);width:0}
+.hidden{display:none!important}.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.grid .card{margin:0}
+.recipe-title{font-weight:750}.pill{font-size:12px;color:var(--muted)}
+footer{text-align:center;color:var(--muted);font-size:11px;margin:25px 0}
+
+.menu-summary{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:12px 14px;background:#f4eadc;border-radius:12px;margin:12px 0;font-size:14px}
+.table-wrap{width:100%;overflow-x:auto;border:1px solid var(--line);border-radius:12px;background:white}
+.menu-table{width:100%;border-collapse:collapse;min-width:920px;font-size:13px}
+.menu-table th{background:#f4eadc;text-align:left;padding:12px 10px;color:#425347;white-space:nowrap}
+.menu-table td{padding:11px 10px;border-top:1px solid var(--line);vertical-align:top}
+.menu-table tbody tr:nth-child(even){background:#fcfaf6}
+.menu-table td:first-child{white-space:nowrap}
+.menu-table .muted{font-size:11px;color:var(--muted);margin-top:3px}
+.menu-table select{min-width:190px;font-size:12px;padding:8px;margin:5px 0 0}
+.table-replace{display:block;font-size:11px;margin-top:8px}
+.cost-cell{font-weight:700;white-space:nowrap}
+.recipe-dropdown{min-width:145px}
+.recipe-dropdown summary{cursor:pointer;color:var(--green);font-weight:700;padding:7px 9px;border:1px solid var(--line);border-radius:8px;background:#fff;white-space:nowrap;list-style:none}
+.recipe-dropdown summary::-webkit-details-marker{display:none}
+.recipe-dropdown[open] summary{background:#edf3ed}
+.dropdown-content{position:relative;min-width:260px;max-width:420px;padding:12px;margin-top:8px;background:#fff;border:1px solid var(--line);border-radius:10px;box-shadow:0 4px 14px #00000012;white-space:normal}
+.dessert-toggle{display:block;width:100%;margin-top:8px;padding:11px 12px;border:1px solid var(--line);border-radius:9px;background:#edf3ed;color:var(--green);font-weight:700;font-size:14px;text-align:center;cursor:pointer;white-space:normal}
+.dessert-recipe-content{margin-top:8px}
+.dropdown-content h4{margin:10px 0 5px}
+.dropdown-content ul,.dropdown-content ol{padding-left:20px;margin-top:5px}
+.dropdown-content li{margin-bottom:5px}
+.tip{background:#f4eadc;border-radius:9px;padding:10px;margin-top:10px}
+@media(max-width:600px){
+ header{padding:14px 14px 16px;border-radius:0 0 22px 22px}
+ .brand-logo{width:min(100%,420px);max-height:112px}
+ .sub{font-size:12px;margin-top:2px}
+ .menu-summary{font-size:12px}
+ .table-wrap{overflow:visible;border:0;background:transparent}
+ .menu-table{width:100%;min-width:0!important;display:block;font-size:14px}
+ .menu-table thead{display:none}
+ .menu-table tbody{display:block;width:100%}
+ .menu-table tr{display:block;width:100%;margin:0 0 14px;padding:10px;background:#fff!important;border:1px solid var(--line);border-radius:12px;box-shadow:0 2px 8px #0000000a}
+ .menu-table td{display:block;width:100%;box-sizing:border-box;padding:8px 4px;border:0;border-bottom:1px solid var(--line);white-space:normal!important}
+ .menu-table td:last-child{border-bottom:0}
+ .menu-table td:first-child{font-size:16px}
+ .menu-table td:nth-child(2){font-weight:650;color:var(--muted)}
+ .menu-table td:nth-child(3)::before{content:"PLAT";display:block;font-size:10px;font-weight:800;letter-spacing:.08em;color:var(--muted);margin-bottom:5px}
+ .menu-table td:nth-child(4)::before{content:"COÛT ESTIMÉ DU PLAT";display:block;font-size:10px;font-weight:800;letter-spacing:.08em;color:var(--muted);margin-bottom:5px}
+ .menu-table td:nth-child(5)::before{content:"FICHE DU PLAT";display:block;font-size:10px;font-weight:800;letter-spacing:.08em;color:var(--muted);margin-bottom:5px}
+ .menu-table td:nth-child(6)::before{content:"DESSERT";display:block;font-size:10px;font-weight:800;letter-spacing:.08em;color:var(--muted);margin-bottom:5px}
+ .menu-table select{width:100%;min-width:0!important;box-sizing:border-box;font-size:14px}
+ .recipe-dropdown{display:block;width:100%;min-width:0}
+ .recipe-dropdown summary{display:block;width:100%;box-sizing:border-box;white-space:normal;text-align:center;padding:11px;font-size:14px;touch-action:manipulation}
+ .dropdown-content{box-sizing:border-box;width:100%;min-width:0;max-width:none;padding:12px;overflow-wrap:anywhere}
+ .dropdown-content ul,.dropdown-content ol{padding-left:22px}
+ .menu-table .cost-cell{font-size:15px}
+}
+
+@media print{nav,.nav,.bottom-nav,button{display:none!important}body{background:#fff!important}.hidden{display:none!important}.card{break-inside:avoid;box-shadow:none!important}#course-list{font-size:12pt}}
+
+.course-tabs{display:flex;gap:8px;margin:12px 0;flex-wrap:wrap}
+.course-tab{flex:1;min-width:130px;padding:12px 10px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--text);font-weight:700}
+.course-tab.active{background:#e8f0e8;border-color:#789477;color:#315b38}
+</style>
+</head>
+<body>
+<header><div class="top"><img class="brand-logo" src="miambudget-logo.png" alt="MiamBudget — cuisine et budget maîtrisé"><div class="sub">Mieux manger, sans dépasser son budget</div></div></header>
+<main>
+<section id="home">
+<div class="hero">
+<div class="row between"><div><div class="muted">BUDGET DE LA SEMAINE</div><div class="metric"><strong id="remaining">80,00 €</strong><small id="budget-caption">sur 80,00 € disponibles</small></div></div><span class="tag">4 personnes</span></div>
+<div class="progress"><span id="budgetbar"></span></div>
+<div class="row between"><small class="muted" id="spent-caption">0,00 € dépensé</small><small class="muted" id="left-caption">80,00 € restants</small></div>
+</div>
+<div class="card">
+<div class="row between"><div><h3>👨‍👩‍👧‍👦 Pour combien de personnes ?</h3><div class="muted">Les quantités des recettes et le budget s'adaptent automatiquement.</div></div></div>
+<div class="row between" style="margin-top:12px">
+<button class="secondary" style="font-size:22px;min-width:52px" onclick="changePeople(-1)">−</button>
+<div style="text-align:center;flex:1"><strong id="home-people" style="font-size:28px;color:var(--green)">4</strong><div class="muted">personnes</div></div>
+<button class="secondary" style="font-size:22px;min-width:52px" onclick="changePeople(1)">+</button>
+</div>
+<div class="muted" id="home-budget-person" style="text-align:center;margin-top:8px">Budget calculé pour le foyer</div>
+</div>
+<h2>Cette semaine</h2>
+<div class="card"><div class="row between"><div><h3>🍽️ Mes 14 repas</h3><div class="muted">Une semaine équilibrée, midi et soir</div></div><span class="tag" id="meal-count">14 repas</span></div><div class="actions"><button onclick="generateWeek()">✨ Générer une nouvelle semaine</button><button class="secondary" onclick="show('menus')">Voir les menus</button></div></div>
+<div class="grid">
+<div class="card" onclick="show('courses')"><div style="font-size:24px">🛒</div><h3>Mes courses</h3><div class="muted">Liste à cocher</div></div>
+<div class="card" onclick="show('recipes')"><div style="font-size:24px">📖</div><h3>Mes fiches recettes</h3><div class="muted">Ingrédients, quantités et étapes</div><div style="margin-top:9px"><span class="tag">Voir les recettes →</span></div></div>
+</div>
+<h2>Accès rapide</h2><div class="card row between"><div><b>💶 Suivre mes dépenses</b><div class="muted">Ajoute tes achats au fur et à mesure.</div></div><button class="secondary" onclick="show('budget')">Ouvrir</button></div>
+</section>
+<section id="menus" class="hidden"><h2>Mon menu de la semaine</h2><div class="actions diet-tabs" role="tablist" aria-label="Type de menus"><button type="button" id="diet-all" onclick="setDiet('all')">🍗 Tous les repas</button><button type="button" id="diet-vegetarian" class="secondary" onclick="setDiet('vegetarian')">🥕 Sans viande</button></div><p class="muted" id="diet-note">Choisis des menus classiques ou 100 % végétariens. Le choix s’applique aux 14 repas et aux remplacements de plats.</p><p class="muted">Pour chaque repas, touche « Voir la fiche » pour afficher les ingrédients et les étapes. Sur téléphone, chaque repas est présenté sous forme de carte. Tu peux aussi remplacer le plat ou le dessert.</p><div id="menu-list"></div><button onclick="generateWeek()">✨ Générer une autre semaine</button></section>
+<section id="recipes" class="hidden"><h2>Mes fiches recettes</h2><p class="muted">192 plats dont 30 nouvelles recettes végétariennes, et 100 desserts. Certaines fiches restent indicatives lorsque les quantités exactes ne sont pas renseignées.</p><div class="actions"><button id="tab-dishes" onclick="setRecipeTab('dishes')">🍽️ 192 plats</button><button id="tab-desserts" class="secondary" onclick="setRecipeTab('desserts')">🍰 100 desserts</button></div><input id="recipe-search" placeholder="Rechercher une recette…" oninput="renderRecipes()"><div id="recipe-list"></div><div id="recipe-detail" class="card hidden"></div></section>
+<section id="courses" class="hidden"><h2>Ma liste de courses</h2><p class="muted">Liste indicative créée à partir des repas choisis. Coche les produits au magasin.</p>
+<div class="course-tabs" role="tablist" aria-label="Affichage de la liste de courses">
+ <button type="button" class="course-tab active" id="course-tab-check" onclick="setCourseTab('check')" role="tab" aria-selected="true">☑ Liste à cocher</button>
+ <button type="button" class="course-tab" id="course-tab-pdf" onclick="setCourseTab('pdf')" role="tab" aria-selected="false">📄 Version PDF</button>
+</div>
+<p id="course-pdf-note" class="muted hidden">La version PDF est conçue pour être lisible dans le magasin : gros caractères, cases à cocher et quantités bien visibles.</p>
+<div id="course-list"></div>
+<div class="actions"><button class="secondary" onclick="resetChecks()">Tout décocher</button><button onclick="downloadShoppingPDF()">Télécharger la liste en PDF</button></div>
+<p class="muted" style="font-size:12px">Sur Android, dans la fenêtre d'impression, choisis « Enregistrer au format PDF » pour conserver la liste sur ton téléphone.</p>
+</section>
+<section id="budget" class="hidden"><h2>Mon budget</h2><div class="card"><label>Budget par personne et par semaine (€)</label><input id="perperson-input" type="number" min="0" step="1"><div class="muted" id="budget-total-preview"></div><label>Nombre de personnes</label><input id="people-input" type="number" min="1" max="15"><button onclick="saveSettings()">Enregistrer les paramètres</button></div><div class="card"><h3>Ajouter une dépense</h3><label>Libellé</label><input id="expense-name" placeholder="Ex. courses au supermarché"><label>Montant (€)</label><input id="expense-amount" type="number" min="0" step=".01" placeholder="0,00"><button onclick="addExpense()">Ajouter la dépense</button></div><div class="card"><strong>Dépenses de la semaine</strong><div class="muted" id="week-period"></div><p class="muted">Le solde hebdomadaire tient compte des achats datés du lundi au dimanche de la semaine en cours. Les dépenses précédentes restent dans l’historique.</p></div><div id="expense-list"></div></section>
+<section id="settings" class="hidden"><h2>Paramètres & sauvegarde</h2><div class="card"><label>Nombre de personnes</label><input id="people-setting" type="number" min="1" max="15"><label>Budget par personne et par semaine (€)</label><input id="perperson-setting" type="number" min="0" step="1"><div class="muted" id="budget-setting-preview"></div><button onclick="saveSettings()">Enregistrer</button></div><div class="card"><h3>💾 Sauvegarder mes données</h3><p class="muted">Télécharge une copie de tes menus, paramètres et dépenses pour les restaurer plus tard.</p><div class="actions"><button onclick="backup()">Exporter ma sauvegarde</button><label class="btn secondary" style="display:inline-block">Importer une sauvegarde<input type="file" accept="application/json" onchange="restore(event)" style="display:none"></label></div></div><div class="card"><p class="muted">Les données restent dans le stockage local de ce navigateur. Si tu effaces les données de Chrome ou changes de téléphone, pense à restaurer une sauvegarde.</p></div></section>
+<footer>MiamBudget • Version 22 • Données conservées sur cet appareil</footer>
+</main>
+<nav>
+<button class="active" data-page="home" onclick="show('home')"><b>⌂</b>Accueil</button>
+<button data-page="menus" onclick="show('menus')"><b>🍽️</b>Menus</button>
+<button data-page="courses" onclick="show('courses')"><b>🛒</b>Courses</button>
+<button data-page="budget" onclick="show('budget')"><b>€</b>Budget</button>
+<button data-page="settings" onclick="show('settings')"><b>⚙</b>Réglages</button>
+</nav>
+<script>
+const recipes=[
+["Poulet rôti, pommes de terre et carottes","Viande",35,7.2,["Poulet","Pommes de terre","Carottes"]],
+["Pâtes à la sauce tomate et lentilles","Végétarien",25,3.8,["Pâtes","Tomates concassées","Lentilles"]],
+["Omelette aux pommes de terre et salade","Végétarien",20,3.6,["Œufs","Pommes de terre","Salade"]],
+["Chili doux aux haricots rouges","Végétarien",30,4.5,["Haricots rouges","Riz","Tomates concassées","Maïs"]],
+["Hachis parmentier maison","Viande",45,7.5,["Bœuf haché","Pommes de terre","Oignons"]],
+["Quiche aux légumes et salade","Végétarien",40,5.2,["Pâte brisée","Œufs","Crème","Légumes de saison","Salade"]],
+["Riz sauté aux légumes et œufs","Végétarien",20,4.0,["Riz","Œufs","Légumes de saison"]],
+["Curry de pois chiches et riz","Végétarien",25,4.2,["Pois chiches","Riz","Lait de coco","Curry"]],
+["Saucisses, purée et haricots verts","Viande",30,6.8,["Saucisses","Pommes de terre","Haricots verts"]],
+["Gratin de pâtes au jambon","Viande",35,5.5,["Pâtes","Jambon","Crème","Fromage râpé"]],
+["Soupe de légumes et tartines au fromage","Végétarien",30,4.0,["Légumes de saison","Pain","Fromage"]],
+["Poisson au four, semoule et courgettes","Poisson",30,7.8,["Poisson blanc","Semoule","Courgettes"]],
+["Boulettes de bœuf, semoule et légumes","Viande",30,7.0,["Bœuf haché","Semoule","Légumes de saison"]],
+["Salade composée, thon et œufs","Poisson",15,5.8,["Salade","Thon","Œufs","Maïs"]],
+["Tarte aux oignons et salade","Végétarien",40,4.8,["Pâte brisée","Oignons","Œufs","Crème","Salade"]],
+["Dahl de lentilles corail et riz","Végétarien",30,4.2,["Lentilles corail","Riz","Lait de coco"]],
+["Croque-monsieur et crudités","Viande",20,5.0,["Pain de mie","Jambon","Fromage","Crudités"]],
+["Poulet au citron et boulgour","Viande",30,6.9,["Poulet","Citron","Boulgour","Légumes de saison"]],
+["Gratin de chou-fleur et pommes de terre","Végétarien",40,4.7,["Chou-fleur","Pommes de terre","Béchamel","Fromage râpé"]],
+["Wraps de haricots rouges et crudités","Végétarien",20,4.5,["Tortillas","Haricots rouges","Crudités","Yaourt"]],
+["Lasagnes maison à la bolognaise","Viande",55,8.2,["Feuilles de lasagnes","Bœuf haché","Tomates concassées","Oignons","Lait","Farine","Fromage râpé"]],
+["Spaghettis carbonara à la française","Viande",25,5.8,["Spaghettis","Lardons","Œufs","Crème","Fromage râpé"]],
+["Poulet basquaise et riz","Viande",40,7.4,["Poulet","Poivrons","Tomates concassées","Oignons","Riz"]],
+["Couscous de légumes et pois chiches","Végétarien",40,5.6,["Semoule","Carottes","Courgettes","Pois chiches","Navets"]],
+["Tajine de poulet aux carottes","Viande",45,7.0,["Poulet","Carottes","Oignons","Semoule","Épices"]],
+["Parmentier de lentilles","Végétarien",45,5.0,["Lentilles vertes","Pommes de terre","Carottes","Oignons","Fromage râpé"]],
+["Tomates farcies et riz","Viande",50,7.3,["Tomates","Chair à saucisse","Riz","Oignons"]],
+["Gratin dauphinois et salade","Végétarien",50,4.6,["Pommes de terre","Crème","Lait","Ail","Salade"]],
+["Pâtes au thon et tomate","Poisson",20,5.2,["Pâtes","Thon","Tomates concassées","Oignons"]],
+["Brandade de poisson et salade","Poisson",40,7.6,["Poisson blanc","Pommes de terre","Lait","Ail","Salade"]],
+["Filet de colin, riz et épinards","Poisson",25,7.4,["Poisson blanc","Riz","Épinards","Crème"]],
+["Galettes de pommes de terre et fromage blanc","Végétarien",30,4.2,["Pommes de terre","Œufs","Farine","Fromage blanc","Salade"]],
+["Poêlée de pommes de terre, champignons et œufs","Végétarien",25,4.5,["Pommes de terre","Champignons","Œufs","Oignons"]],
+["Ratatouille et semoule","Végétarien",35,4.7,["Courgettes","Aubergines","Poivrons","Tomates","Semoule"]],
+["Aubergines gratinées à la tomate","Végétarien",40,5.0,["Aubergines","Tomates concassées","Fromage râpé","Riz"]],
+["Boulettes de volaille et coquillettes","Viande",30,6.6,["Volaille hachée","Coquillettes","Tomates concassées","Oignons"]],
+["Sauté de porc aux carottes et riz","Viande",40,7.1,["Porc","Carottes","Oignons","Riz"]],
+["Tortilla espagnole et salade","Végétarien",30,4.1,["Pommes de terre","Œufs","Oignons","Salade"]],
+["Croquettes de thon et purée","Poisson",35,5.9,["Thon","Pommes de terre","Œufs","Chapelure","Salade"]],
+["Soupe de pois cassés et tartines","Végétarien",45,4.0,["Pois cassés","Carottes","Oignons","Pain","Fromage"]],
+["Riz au poulet façon pilaf","Viande",30,6.5,["Poulet","Riz","Carottes","Oignons"]],
+["Œufs cocotte aux champignons et mouillettes","Végétarien",20,4.4,["Œufs","Champignons","Crème","Pain"]],
+["Pizza maison jambon-champignons","Viande",35,6.8,["Pâte à pizza","Jambon","Champignons","Tomates","Fromage râpé"]],
+["Tarte aux poireaux et salade","Végétarien",45,5.1,["Pâte brisée","Poireaux","Œufs","Crème","Salade"]],
+["Haricots blancs à la tomate et saucisse","Viande",35,6.5,["Haricots blancs","Saucisses","Tomates concassées","Oignons"]],
+["Bowl de riz, légumes rôtis et œuf","Végétarien",30,4.8,["Riz","Carottes","Courgettes","Œufs"]],
+["Pâtes crémeuses aux champignons","Végétarien",20,4.9,["Pâtes","Champignons","Crème","Oignons"]],
+["Poulet curry coco et riz","Viande",30,7.2,["Poulet","Lait de coco","Curry","Riz"]],
+["Salade de pommes de terre, haricots verts et œufs","Végétarien",25,4.6,["Pommes de terre","Haricots verts","Œufs","Oignons"]],
+["Gratin de courgettes au jambon","Viande",40,5.7,["Courgettes","Jambon","Crème","Fromage râpé"]],
+["Bolognaise de lentilles et pâtes","Végétarien",30,4.3,["Lentilles vertes","Pâtes","Tomates concassées","Carottes","Oignons"]]
+,
+["Poulet moutarde et riz","Viande",35,6.9,["Poulet", "Moutarde", "Crème", "Riz"]],
+["Dinde aux champignons","Viande",30,6.8,["Dinde", "Champignons", "Crème", "Pâtes"]],
+["Boulettes de bœuf tomate","Viande",35,7.1,["Bœuf haché", "Tomates concassées", "Oignons", "Riz"]],
+["Sauté de porc paprika","Viande",40,6.9,["Porc", "Poivrons", "Oignons", "Riz"]],
+["Gratin de courgettes et riz","Végétarien",40,4.8,["Courgettes", "Riz", "Crème", "Fromage râpé"]],
+["Pâtes pesto et petits pois","Végétarien",20,4.6,["Pâtes", "Pesto", "Petits pois", "Fromage râpé"]],
+["Riz cantonais maison","Viande",25,5.4,["Riz", "Œufs", "Jambon", "Petits pois"]],
+["Gnocchis poêlés aux légumes","Végétarien",20,5.2,["Gnocchis", "Courgettes", "Tomates", "Fromage râpé"]],
+["Tartiflette familiale","Viande",45,7.4,["Pommes de terre", "Lardons", "Oignons", "Fromage", "Crème"]],
+["Croque-madame et salade","Viande",20,5.4,["Pain de mie", "Jambon", "Fromage", "Œufs", "Salade"]],
+["Pâtes gratinées au thon","Poisson",35,5.8,["Pâtes", "Thon", "Tomates concassées", "Fromage râpé"]],
+["Parmentier de poisson","Poisson",45,7.2,["Poisson blanc", "Pommes de terre", "Lait", "Fromage râpé"]],
+["Poisson pané maison","Poisson",30,7.0,["Poisson blanc", "Œufs", "Chapelure", "Légumes de saison"]],
+["Quinoa aux légumes et œuf","Végétarien",25,5.1,["Quinoa", "Carottes", "Courgettes", "Œufs"]],
+["Lentilles aux saucisses","Viande",45,6.3,["Lentilles vertes", "Saucisses", "Carottes", "Oignons"]],
+["Pois chiches tomate épinards","Végétarien",25,4.4,["Pois chiches", "Tomates concassées", "Épinards", "Riz"]],
+["Frittata aux légumes","Végétarien",25,4.3,["Œufs", "Courgettes", "Poivrons", "Fromage râpé"]],
+["Chakchouka aux œufs","Végétarien",30,4.6,["Œufs", "Tomates concassées", "Poivrons", "Oignons"]],
+["Raviolis gratinés tomate","Végétarien",25,5.6,["Raviolis", "Tomates concassées", "Crème", "Fromage râpé"]],
+["Pâtes jambon petits pois","Viande",20,5.0,["Pâtes", "Jambon", "Petits pois", "Crème"]],
+["Blanquette de poulet","Viande",50,7.6,["Poulet", "Carottes", "Champignons", "Crème", "Riz"]],
+["Bœuf mijoté aux carottes","Viande",90,8.0,["Bœuf à mijoter", "Carottes", "Oignons", "Pommes de terre"]],
+["Saucisses aux lentilles corail","Viande",30,6.2,["Saucisses", "Lentilles corail", "Carottes", "Oignons"]],
+["Échine de porc et légumes rôtis","Viande",55,7.3,["Porc", "Pommes de terre", "Carottes", "Oignons"]],
+["Poulet épicé et semoule","Viande",40,7.0,["Poulet", "Semoule", "Carottes", "Épices"]],
+["Wraps de poulet crudités","Viande",20,6.1,["Poulet", "Tortillas", "Crudités", "Yaourt"]],
+["Salade de pâtes au thon","Poisson",20,5.3,["Pâtes", "Thon", "Tomates", "Maïs"]],
+["Riz aux crevettes","Poisson",25,7.8,["Crevettes", "Riz", "Carottes", "Petits pois"]],
+["Colin citron et pommes vapeur","Poisson",30,7.5,["Poisson blanc", "Citron", "Pommes de terre", "Crème"]],
+["Cabillaud en papillote","Poisson",30,8.2,["Poisson blanc", "Courgettes", "Carottes", "Citron"]],
+["Gratin brocolis pommes de terre","Végétarien",40,4.9,["Brocolis", "Pommes de terre", "Béchamel", "Fromage râpé"]],
+["Risotto aux champignons","Végétarien",35,5.4,["Riz", "Champignons", "Oignons", "Fromage"]],
+["Risotto aux petits pois","Végétarien",30,4.9,["Riz", "Petits pois", "Oignons", "Fromage"]],
+["Polenta crémeuse aux légumes","Végétarien",30,4.7,["Polenta", "Lait", "Tomates", "Courgettes"]],
+["Galettes de lentilles","Végétarien",30,4.5,["Lentilles vertes", "Œufs", "Farine", "Salade"]],
+["Burgers maison et potatoes","Viande",40,7.5,["Bœuf haché", "Pains burger", "Pommes de terre", "Salade"]],
+["Pain de viande et purée","Viande",55,7.0,["Bœuf haché", "Œufs", "Chapelure", "Pommes de terre"]],
+["Cannellonis ricotta épinards","Végétarien",50,6.2,["Cannellonis", "Ricotta", "Épinards", "Tomates concassées"]],
+["Aubergines farcies au riz","Végétarien",45,5.2,["Aubergines", "Riz", "Tomates concassées", "Oignons"]],
+["Courgettes farcies","Viande",45,6.8,["Courgettes", "Bœuf haché", "Riz", "Tomates"]],
+["Minestrone aux haricots","Végétarien",40,4.6,["Légumes de saison", "Haricots blancs", "Pâtes", "Tomates"]],
+["Potée de légumes et saucisse","Viande",55,6.5,["Saucisses", "Chou", "Carottes", "Pommes de terre"]],
+["Gratin de pâtes aux légumes","Végétarien",35,4.9,["Pâtes", "Légumes de saison", "Crème", "Fromage râpé"]],
+["Tarte tomate moutarde","Végétarien",40,4.7,["Pâte brisée", "Tomates", "Moutarde", "Fromage râpé", "Salade"]],
+["Riz sauté tofu légumes","Végétarien",25,5.0,["Riz", "Tofu", "Carottes", "Petits pois"]],
+["Nouilles sautées au poulet","Viande",25,6.4,["Poulet", "Nouilles", "Carottes", "Poireaux"]],
+["Curry légumes et lentilles","Végétarien",35,4.8,["Lentilles corail", "Courgettes", "Carottes", "Lait de coco", "Riz"]],
+["Pâtes ricotta épinards","Végétarien",20,5.0,["Pâtes", "Ricotta", "Épinards", "Ail"]],
+["Œufs brouillés pommes sautées","Végétarien",25,4.2,["Œufs", "Pommes de terre", "Salade", "Oignons"]]
+,
+["Velouté de potimarron et tartines au chèvre", "Végétarien", 35, 4.8, ["Potimarron", "Oignon", "Bouillon de légumes", "Crème", "Pain", "Chèvre frais"]],
+["Tartiflette simplifiée aux lardons", "Viande", 45, 7.2, ["Pommes de terre", "Lardons", "Oignon", "Crème", "Reblochon"]],
+["Gratin de chou-fleur au jambon", "Viande", 40, 5.6, ["Chou-fleur", "Jambon", "Lait", "Farine", "Beurre", "Fromage râpé"]],
+["Parmentier de canard et patate douce", "Viande", 50, 8.5, ["Cuisses de canard confites", "Patates douces", "Pommes de terre", "Lait", "Beurre", "Oignon"]],
+["Soupe paysanne aux poireaux et pommes de terre", "Végétarien", 35, 3.8, ["Poireaux", "Pommes de terre", "Carottes", "Oignon", "Bouillon de légumes"]],
+["Chou farci à la viande", "Viande", 65, 7.5, ["Chou vert", "Bœuf haché", "Riz", "Oignon", "Œufs", "Tomates concassées"]],
+["Lentilles vertes aux carottes et saucisses", "Viande", 45, 6.4, ["Lentilles vertes", "Saucisses", "Carottes", "Oignon", "Bouquet garni"]],
+["Gratin de crozets aux poireaux", "Végétarien", 40, 5.8, ["Crozets", "Poireaux", "Crème", "Fromage râpé", "Oignon"]],
+["Boulettes de bœuf sauce tomate et polenta", "Viande", 35, 6.8, ["Bœuf haché", "Œufs", "Chapelure", "Tomates concassées", "Polenta", "Oignon"]],
+["Quiche poireaux et comté", "Végétarien", 45, 5.9, ["Pâte brisée", "Poireaux", "Œufs", "Crème", "Lait", "Comté"]],
+["Risotto aux champignons", "Végétarien", 35, 5.7, ["Riz arborio", "Champignons", "Oignon", "Bouillon de légumes", "Parmesan", "Beurre"]],
+["Endives au jambon gratinées", "Viande", 45, 6.2, ["Endives", "Jambon", "Lait", "Farine", "Beurre", "Fromage râpé"]],
+["Gratin de ravioles aux épinards", "Végétarien", 30, 6.5, ["Ravioles", "Épinards", "Crème", "Fromage râpé"]],
+["Curry doux de courge et pois chiches", "Végétarien", 35, 4.9, ["Courge", "Pois chiches", "Lait de coco", "Oignon", "Curry", "Riz"]],
+["Gratin dauphinois traditionnel", "Végétarien", 60, 4.8, ["Pommes de terre", "Lait", "Crème", "Ail", "Beurre", "Muscade"]],
+["Pâtes au bleu et aux noix", "Végétarien", 20, 5.5, ["Pâtes", "Bleu", "Crème", "Noix"]],
+["Poêlée de pommes de terre, champignons et œufs", "Végétarien", 30, 4.6, ["Pommes de terre", "Champignons", "Œufs", "Oignon", "Persil"]],
+["Blanquette de poulet aux champignons", "Viande", 45, 7.2, ["Poulet", "Champignons", "Carottes", "Oignon", "Crème", "Bouillon de volaille", "Farine"]],
+["Hachis parmentier aux lentilles", "Végétarien", 45, 5.2, ["Lentilles vertes", "Pommes de terre", "Carottes", "Oignon", "Lait", "Beurre"]],
+["Soufflé au fromage et salade d’hiver", "Végétarien", 35, 5.8, ["Œufs", "Lait", "Farine", "Beurre", "Comté", "Salade"]],
+["Potée au chou et aux saucisses", "Viande", 60, 7.4, ["Chou vert", "Saucisses fumées", "Carottes", "Pommes de terre", "Navets", "Oignon"]],
+["Lasagnes aux épinards et ricotta", "Végétarien", 55, 6.7, ["Feuilles de lasagnes", "Épinards", "Ricotta", "Tomates concassées", "Fromage râpé", "Oignon"]],
+["Cabillaud en croûte de moutarde et purée", "Poisson", 35, 8.2, ["Cabillaud", "Moutarde", "Chapelure", "Pommes de terre", "Lait", "Beurre"]],
+["Gratin de butternut et pommes de terre", "Végétarien", 45, 4.9, ["Butternut", "Pommes de terre", "Crème", "Fromage râpé", "Ail"]],
+["Ragoût de haricots blancs aux légumes", "Végétarien", 40, 4.7, ["Haricots blancs", "Carottes", "Poireaux", "Tomates concassées", "Oignon", "Bouillon de légumes"]],
+["Croque montagnard au reblochon", "Viande", 20, 6.5, ["Pain de mie", "Jambon cru", "Reblochon", "Oignons", "Crème"]],
+["Sauté de porc aux pruneaux et carottes", "Viande", 50, 7.1, ["Porc à mijoter", "Pruneaux", "Carottes", "Oignon", "Bouillon", "Farine"]],
+["Gratin de polenta aux champignons", "Végétarien", 35, 4.8, ["Polenta", "Champignons", "Lait", "Eau", "Fromage râpé", "Ail"]],
+["Croziflette aux champignons", "Végétarien", 40, 6.1, ["Crozets", "Champignons", "Oignon", "Crème", "Reblochon"]],
+["Soupe à l’oignon gratinée", "Végétarien", 50, 3.9, ["Oignons", "Bouillon de légumes", "Pain", "Comté", "Beurre", "Farine"]],
+["Crumble salé de légumes racines et chèvre", "Végétarien", 45, 5.3, ["Carottes", "Panais", "Pommes de terre", "Chèvre", "Farine", "Beurre"]],
+["Paupiettes de veau aux champignons", "Viande", 50, 8.6, ["Paupiettes de veau", "Champignons", "Oignon", "Crème", "Bouillon de volaille", "Farine"]]];
+
+// 30 nouvelles recettes hivernales centrées sur les fromages.
+recipes.push(
+["Gratin de pommes de terre au Munster", "Végétarien", 55, 6.8, ["Pommes de terre", "Munster", "Crème", "Oignon", "Ail"]],
+["Tartiflette au reblochon et poireaux", "Viande", 55, 7.6, ["Pommes de terre", "Reblochon", "Poireaux", "Lardons", "Crème"]],
+["Croûte forestière au comté", "Végétarien", 30, 5.9, ["Pain de campagne", "Comté", "Champignons", "Crème", "Ail"]],
+["Tourte au poulet et au brie", "Viande", 55, 7.9, ["Pâte feuilletée", "Poulet", "Brie", "Champignons", "Crème", "Oignon"]],
+["Gratin de courge au bleu et aux noix", "Végétarien", 45, 5.8, ["Butternut", "Bleu", "Noix", "Crème", "Oignon"]],
+["Soufflé au comté", "Végétarien", 40, 5.6, ["Comté", "Œufs", "Lait", "Farine", "Beurre"]],
+["Quiche au Munster et aux oignons", "Végétarien", 45, 6.1, ["Pâte brisée", "Munster", "Oignons", "Œufs", "Crème"]],
+["Croziflette au Beaufort", "Végétarien", 45, 7.2, ["Crozets", "Beaufort", "Oignon", "Crème", "Champignons"]],
+["Gratin de chou-fleur au chèvre", "Végétarien", 45, 5.4, ["Chou-fleur", "Chèvre", "Lait", "Farine", "Beurre"]],
+["Pommes de terre farcies au reblochon", "Viande", 60, 7.8, ["Pommes de terre", "Reblochon", "Lardons", "Crème", "Ciboulette"]],
+["Endives gratinées au maroilles", "Végétarien", 50, 6.5, ["Endives", "Maroilles", "Crème", "Jambon", "Beurre"]],
+["Polenta crémeuse au parmesan et champignons", "Végétarien", 35, 5.7, ["Polenta", "Parmesan", "Champignons", "Lait", "Beurre"]],
+["Lasagnes aux épinards et ricotta", "Végétarien", 60, 6.8, ["Feuilles de lasagnes", "Épinards", "Ricotta", "Tomates concassées", "Mozzarella"]],
+["Gratin de pâtes au gorgonzola et noix", "Végétarien", 35, 6.2, ["Pâtes", "Gorgonzola", "Crème", "Noix", "Parmesan"]],
+["Raclette au four en plat complet", "Viande", 50, 8.5, ["Pommes de terre", "Fromage à raclette", "Jambon cru", "Cornichons", "Oignon"]],
+["Tarte rustique poireaux et chèvre", "Végétarien", 45, 5.9, ["Pâte brisée", "Poireaux", "Chèvre", "Œufs", "Crème"]],
+["Gratin de ravioles au comté", "Végétarien", 35, 6.9, ["Ravioles", "Comté", "Crème", "Épinards"]],
+["Hachis parmentier au cantal", "Viande", 55, 7.8, ["Bœuf haché", "Pommes de terre", "Cantal", "Lait", "Beurre", "Oignon"]],
+["Velouté de panais et tartines au bleu", "Végétarien", 35, 4.9, ["Panais", "Pommes de terre", "Bouillon de légumes", "Crème", "Pain", "Bleu"]],
+["Galettes de sarrasin jambon-comté", "Viande", 35, 6.8, ["Farine de sarrasin", "Œufs", "Lait", "Jambon", "Comté"]],
+["Gratin de gnocchis à la mozzarella", "Végétarien", 30, 6.1, ["Gnocchis", "Mozzarella", "Tomates concassées", "Crème", "Basilic"]],
+["Chou-fleur rôti sauce cheddar", "Végétarien", 40, 5.5, ["Chou-fleur", "Cheddar", "Lait", "Farine", "Beurre"]],
+["Risotto d'hiver au parmesan et courge", "Végétarien", 40, 5.8, ["Riz arborio", "Courge", "Parmesan", "Bouillon de légumes", "Oignon", "Beurre"]],
+["Mijoté de haricots blancs au fromage fumé", "Végétarien", 40, 5.7, ["Haricots blancs", "Tomme fumée", "Carottes", "Poireaux", "Oignon", "Bouillon de légumes"]],
+["Gratin de pommes de terre au Morbier", "Végétarien", 55, 6.9, ["Pommes de terre", "Morbier", "Crème", "Lait", "Ail"]],
+["Pizza blanche aux quatre fromages", "Végétarien", 35, 7.2, ["Pâte à pizza", "Mozzarella", "Comté", "Bleu", "Chèvre", "Crème"]],
+["Pâtes au chèvre, épinards et noisettes", "Végétarien", 25, 5.9, ["Pâtes", "Chèvre frais", "Épinards", "Noisettes", "Crème"]],
+["Cordon bleu maison au comté", "Viande", 45, 8.2, ["Escalopes de poulet", "Comté", "Jambon", "Œufs", "Chapelure", "Pommes de terre"]],
+["Tartines chaudes au Munster et pommes", "Végétarien", 20, 5.4, ["Pain de campagne", "Munster", "Pommes", "Oignon", "Miel"]],
+["Gratin de légumes racines au parmesan", "Végétarien", 50, 5.6, ["Carottes", "Panais", "Pommes de terre", "Crème", "Parmesan", "Ail"]]
+);
+
+const desserts=[
+{name:"Salade de fruits de saison",items:["Pommes", "poires", "oranges", "bananes", "citron"],time:30,cost:3.8},
+{name:"Compote de pommes maison",items:["Pommes", "sucre", "cannelle", "eau"],time:30,cost:3.8},
+{name:"Riz au lait vanillé",items:["Riz rond", "lait", "sucre", "vanille"],time:30,cost:3.8},
+{name:"Semoule au lait",items:["Semoule fine", "lait", "sucre", "vanille"],time:30,cost:3.8},
+{name:"Crème dessert chocolat",items:["Lait", "chocolat", "sucre", "Maïzena"],time:30,cost:3.8},
+{name:"Crème dessert vanille",items:["Lait", "jaunes d’œufs", "sucre", "Maïzena", "vanille"],time:30,cost:3.8},
+{name:"Mousse au chocolat",items:["Chocolat", "œufs", "sucre"],time:30,cost:3.8},
+{name:"Gâteau au yaourt",items:["Yaourt", "farine", "sucre", "œufs", "huile", "levure"],time:30,cost:3.8},
+{name:"Gâteau marbré",items:["Farine", "sucre", "œufs", "beurre", "chocolat", "levure"],time:30,cost:3.8},
+{name:"Quatre-quarts",items:["Farine", "sucre", "œufs", "beurre"],time:30,cost:3.8},
+{name:"Clafoutis aux pommes",items:["Pommes", "œufs", "farine", "lait", "sucre"],time:30,cost:3.8},
+{name:"Clafoutis aux cerises",items:["Cerises", "œufs", "farine", "lait", "sucre"],time:30,cost:3.8},
+{name:"Crumble aux pommes",items:["Pommes", "farine", "sucre", "beurre"],time:30,cost:3.8},
+{name:"Crumble poires chocolat",items:["Poires", "chocolat", "farine", "sucre", "beurre"],time:30,cost:3.8},
+{name:"Tarte aux pommes",items:["Pâte brisée", "pommes", "sucre", "beurre"],time:30,cost:3.8},
+{name:"Tarte aux poires",items:["Pâte brisée", "poires", "œufs", "crème", "sucre"],time:30,cost:3.8},
+{name:"Tarte aux abricots",items:["Pâte brisée", "abricots", "sucre", "poudre d’amandes"],time:30,cost:3.8},
+{name:"Tarte au fromage blanc",items:["Fromage blanc", "œufs", "sucre", "farine", "pâte brisée"],time:30,cost:3.8},
+{name:"Flan pâtissier",items:["Lait", "œufs", "sucre", "Maïzena", "vanille", "pâte brisée"],time:30,cost:3.8},
+{name:"Far breton aux pruneaux",items:["Lait", "œufs", "farine", "sucre", "pruneaux"],time:30,cost:3.8},
+{name:"Gâteau aux carottes",items:["Carottes", "farine", "sucre", "œufs", "huile"],time:30,cost:3.8},
+{name:"Brownie au chocolat",items:["Chocolat", "beurre", "sucre", "œufs", "farine"],time:30,cost:3.8},
+{name:"Cookies pépites chocolat",items:["Farine", "beurre", "sucre", "œufs", "chocolat"],time:30,cost:3.8},
+{name:"Madeleines maison",items:["Farine", "beurre", "sucre", "œufs", "levure"],time:30,cost:3.8},
+{name:"Financiers aux amandes",items:["Poudre d’amandes", "sucre glace", "blancs d’œufs", "beurre", "farine"],time:30,cost:3.8},
+{name:"Crêpes sucrées",items:["Farine", "lait", "œufs", "sucre", "beurre"],time:30,cost:3.8},
+{name:"Pancakes",items:["Farine", "lait", "œufs", "sucre", "levure"],time:30,cost:3.8},
+{name:"Gaufres maison",items:["Farine", "lait", "œufs", "sucre", "beurre"],time:30,cost:3.8},
+{name:"Beignets aux pommes",items:["Pommes", "farine", "lait", "œufs", "sucre"],time:30,cost:3.8},
+{name:"Pain perdu",items:["Pain rassis", "lait", "œufs", "sucre", "beurre"],time:30,cost:3.8},
+{name:"Brioche perdue",items:["Brioche", "lait", "œufs", "sucre", "beurre"],time:30,cost:3.8},
+{name:"Pudding au pain rassis",items:["Pain rassis", "lait", "œufs", "sucre", "raisins secs"],time:30,cost:3.8},
+{name:"Bananes poêlées au miel",items:["Bananes", "miel", "beurre", "citron"],time:30,cost:3.8},
+{name:"Pommes au four",items:["Pommes", "sucre", "beurre", "cannelle"],time:30,cost:3.8},
+{name:"Poires pochées au sirop",items:["Poires", "sucre", "eau", "vanille"],time:30,cost:3.8},
+{name:"Panna cotta vanille coulis",items:["Crème", "lait", "sucre", "gélatine", "fruits rouges"],time:30,cost:3.8},
+{name:"Fromage blanc miel et fruits",items:["Fromage blanc", "miel", "fruits de saison"],time:30,cost:3.8},
+{name:"Yaourt maison aux fruits",items:["Lait", "yaourt nature", "fruits"],time:30,cost:3.8},
+{name:"Verrines fromage blanc spéculoos",items:["Fromage blanc", "spéculoos", "sucre", "fruits"],time:30,cost:3.8},
+{name:"Tiramisu familial",items:["Mascarpone", "œufs", "sucre", "biscuits à la cuillère", "café"],time:30,cost:3.8},
+{name:"Charlotte aux fraises",items:["Fraises", "fromage blanc", "biscuits à la cuillère", "sucre", "gélatine"],time:30,cost:3.8},
+{name:"Mousse aux fruits rouges",items:["Fruits rouges", "fromage blanc", "sucre", "crème"],time:30,cost:3.8},
+{name:"Île flottante",items:["Œufs", "lait", "sucre", "vanille"],time:30,cost:3.8},
+{name:"Crème caramel",items:["Lait", "œufs", "sucre", "vanille"],time:30,cost:3.8},
+{name:"Œufs au lait",items:["Lait", "œufs", "sucre", "vanille"],time:30,cost:3.8},
+{name:"Bavarois aux fruits",items:["Purée de fruits", "crème", "sucre", "gélatine"],time:30,cost:3.8},
+{name:"Gâteau roulé confiture",items:["Œufs", "farine", "sucre", "confiture"],time:30,cost:3.8},
+{name:"Gâteau renversé ananas",items:["Ananas", "farine", "sucre", "œufs", "beurre"],time:30,cost:3.8},
+{name:"Cake citron",items:["Farine", "sucre", "œufs", "beurre", "citron", "levure"],time:30,cost:3.8},
+{name:"Cake marbré chocolat vanille",items:["Farine", "sucre", "œufs", "beurre", "chocolat", "vanille"],time:30,cost:3.8},
+{name:"Cake aux fruits confits",items:["Farine", "sucre", "œufs", "beurre", "fruits confits"],time:30,cost:3.8},
+{name:"Muffins aux myrtilles",items:["Farine", "sucre", "œufs", "lait", "myrtilles", "levure"],time:30,cost:3.8},
+{name:"Muffins chocolat",items:["Farine", "sucre", "œufs", "lait", "chocolat", "levure"],time:30,cost:3.8},
+{name:"Moelleux au chocolat",items:["Chocolat", "beurre", "œufs", "sucre", "farine"],time:30,cost:3.8},
+{name:"Fondant au chocolat",items:["Chocolat", "beurre", "œufs", "sucre", "farine"],time:30,cost:3.8},
+{name:"Gâteau aux poires",items:["Poires", "farine", "sucre", "œufs", "beurre"],time:30,cost:3.8},
+{name:"Gâteau aux pommes rapide",items:["Pommes", "farine", "sucre", "œufs", "lait", "levure"],time:30,cost:3.8},
+{name:"Gâteau à la banane",items:["Bananes", "farine", "sucre", "œufs", "beurre", "levure"],time:30,cost:3.8},
+{name:"Pain d’épices",items:["Farine", "miel", "lait", "sucre", "épices"],time:30,cost:3.8},
+{name:"Biscuit roulé cacao",items:["Œufs", "farine", "sucre", "cacao"],time:30,cost:3.8},
+{name:"Sablés maison",items:["Farine", "beurre", "sucre", "œufs"],time:30,cost:3.8},
+{name:"Spritz alsaciens",items:["Farine", "beurre", "sucre glace", "œufs"],time:30,cost:3.8},
+{name:"Petits pots crème café",items:["Lait", "crème", "jaunes d’œufs", "sucre", "café"],time:30,cost:3.8},
+{name:"Crème brûlée",items:["Crème", "jaunes d’œufs", "sucre", "vanille"],time:30,cost:3.8},
+{name:"Mousse au citron",items:["Citrons", "œufs", "sucre", "crème"],time:30,cost:3.8},
+{name:"Lemon curd et biscuits",items:["Citrons", "œufs", "sucre", "beurre", "biscuits"],time:30,cost:3.8},
+{name:"Granité au citron",items:["Citrons", "eau", "sucre"],time:30,cost:3.8},
+{name:"Sorbet fruits rouges",items:["Fruits rouges", "sucre", "jus de citron"],time:30,cost:3.8},
+{name:"Glace minute banane",items:["Bananes", "yaourt", "miel"],time:30,cost:3.8},
+{name:"Bâtonnets glacés aux fruits",items:["Jus de fruits", "fruits de saison", "sucre"],time:30,cost:3.8},
+{name:"Verrine fraise crumble",items:["Fraises", "fromage blanc", "farine", "beurre", "sucre"],time:30,cost:3.8},
+{name:"Verrine poire chocolat",items:["Poires", "chocolat", "fromage blanc", "biscuits"],time:30,cost:3.8},
+{name:"Verrine pomme spéculoos",items:["Pommes", "spéculoos", "fromage blanc", "cannelle"],time:30,cost:3.8},
+{name:"Brochettes de fruits chocolat",items:["Fruits de saison", "chocolat"],time:30,cost:3.8},
+{name:"Ananas rôti au miel",items:["Ananas", "miel", "beurre", "citron vert"],time:30,cost:3.8},
+{name:"Pêches rôties au four",items:["Pêches", "miel", "beurre", "vanille"],time:30,cost:3.8},
+{name:"Abricots rôtis romarin",items:["Abricots", "miel", "romarin"],time:30,cost:3.8},
+{name:"Prunes rôties cannelle",items:["Prunes", "sucre", "cannelle"],time:30,cost:3.8},
+{name:"Gratin de fruits",items:["Fruits de saison", "œufs", "crème", "sucre"],time:30,cost:3.8},
+{name:"Crumble individuel aux pommes",items:["Pommes", "farine", "beurre", "sucre"],time:30,cost:3.8},
+{name:"Gâteau de semoule raisins",items:["Semoule fine", "lait", "sucre", "raisins secs", "œufs"],time:30,cost:3.8},
+{name:"Gâteau de riz caramel",items:["Riz rond", "lait", "sucre", "œufs", "caramel"],time:30,cost:3.8},
+{name:"Boulettes coco",items:["Noix de coco râpée", "lait concentré sucré"],time:30,cost:3.8},
+{name:"Rochers coco",items:["Noix de coco râpée", "blancs d’œufs", "sucre"],time:30,cost:3.8},
+{name:"Truffes au chocolat",items:["Chocolat", "crème", "cacao"],time:30,cost:3.8},
+{name:"Salami au chocolat",items:["Chocolat", "beurre", "biscuits", "sucre"],time:30,cost:3.8},
+{name:"Barres céréales maison",items:["Flocons d’avoine", "miel", "beurre", "fruits secs"],time:30,cost:3.8},
+{name:"Granola croustillant et yaourt",items:["Flocons d’avoine", "miel", "fruits secs", "yaourt"],time:30,cost:3.8},
+{name:"Poires belle-Hélène simplifiées",items:["Poires", "chocolat", "glace vanille"],time:30,cost:3.8},
+{name:"Banana bread",items:["Bananes", "farine", "sucre", "œufs", "beurre", "levure"],time:30,cost:3.8},
+{name:"Gâteau à l’orange",items:["Oranges", "farine", "sucre", "œufs", "beurre"],time:30,cost:3.8},
+{name:"Gâteau noix de coco",items:["Noix de coco râpée", "farine", "sucre", "œufs", "lait"],time:30,cost:3.8},
+{name:"Tarte au chocolat",items:["Pâte sablée", "chocolat", "crème"],time:30,cost:3.8},
+{name:"Tarte au citron simplifiée",items:["Pâte sablée", "citrons", "œufs", "sucre", "beurre"],time:30,cost:3.8},
+{name:"Tarte fine aux pommes",items:["Pâte feuilletée", "pommes", "sucre", "beurre"],time:30,cost:3.8},
+{name:"Chaussons aux pommes",items:["Pâte feuilletée", "pommes", "sucre", "cannelle"],time:30,cost:3.8},
+{name:"Palmiers au sucre",items:["Pâte feuilletée", "sucre"],time:30,cost:3.8},
+{name:"Roulés à la cannelle",items:["Pâte levée", "beurre", "sucre", "cannelle"],time:30,cost:3.8},
+{name:"Brioche maison",items:["Farine", "lait", "œufs", "sucre", "beurre", "levure boulangère"],time:30,cost:3.8},
+{name:"Petits pains au lait",items:["Farine", "lait", "œufs", "sucre", "beurre", "levure boulangère"],time:30,cost:3.8},
+["Lasagnes aux épinards et ricotta","Végétarien",40,6.2,["Feuilles de lasagnes", "Épinards", "Ricotta", "Tomates concassées", "Oignon", "Parmesan"]],
+["Boulettes de lentilles et semoule","Végétarien",25,4.4,["Lentilles vertes", "Semoule", "Carotte", "Oignon", "Farine", "Cumin"]],
+["Curry de légumes et tofu au coco","Végétarien",25,5.8,["Tofu nature", "Lait de coco", "Riz", "Carottes", "Courgette", "Pâte de curry"]],
+["Gratin de patate douce et pois chiches","Végétarien",20,5.1,["Patates douces", "Pois chiches égouttés", "Crème", "Fromage râpé", "Ail", "Paprika"]],
+["Risotto aux champignons et parmesan","Végétarien",30,5.7,["Riz arborio", "Champignons", "Parmesan", "Oignon", "Bouillon de légumes", "Beurre"]],
+["Chakchouka aux pois chiches et œufs","Végétarien",25,4.6,["Œufs", "Pois chiches égouttés", "Poivron", "Tomates concassées", "Oignon", "Paprika"]],
+["Galettes de courgettes, feta et salade","Végétarien",20,4.9,["Courgettes", "Feta", "Œufs", "Farine", "Salade verte", "Yaourt nature"]],
+["Parmentier végétarien aux lentilles","Végétarien",30,5.0,["Lentilles vertes", "Pommes de terre", "Carottes", "Oignon", "Lait", "Beurre"]],
+["Pâtes crémeuses au brocoli et citron","Végétarien",15,4.2,["Pâtes", "Brocoli", "Crème", "Citron", "Parmesan"]],
+["Burritos aux haricots noirs et maïs","Végétarien",20,4.8,["Tortillas", "Haricots noirs égouttés", "Maïs égoutté", "Riz", "Tomates", "Fromage râpé"]],
+["Tarte rustique aux légumes et chèvre","Végétarien",25,5.6,["Pâte brisée", "Courgette", "Poivron", "Fromage de chèvre", "Oignon", "Moutarde"]],
+["Nouilles sautées aux légumes et cacahuètes","Végétarien",15,4.5,["Nouilles", "Carottes", "Chou chinois", "Sauce soja", "Cacahuètes", "Huile"]],
+["Aubergines farcies au boulgour et feta","Végétarien",30,5.3,["Aubergines", "Boulgour", "Feta", "Tomates", "Oignon", "Herbes de Provence"]],
+["Soupe-repas de pois cassés et croûtons","Végétarien",15,3.8,["Pois cassés", "Carottes", "Oignon", "Bouillon de légumes", "Pain", "Huile"]],
+["Pizza blanche aux champignons et mozzarella","Végétarien",20,5.9,["Pâte à pizza", "Champignons", "Mozzarella", "Crème fraîche", "Oignon", "Origan"]],
+["Pommes de terre farcies au fromage frais","Végétarien",15,4.1,["Pommes de terre", "Fromage frais", "Yaourt nature", "Ciboulette", "Salade verte"]],
+["Couscous végétarien aux légumes et pois chiches","Végétarien",30,5.4,["Semoule", "Pois chiches égouttés", "Carottes", "Courgettes", "Navets", "Concentré de tomate"]],
+["Omelette aux champignons et pommes de terre","Végétarien",20,4.3,["Œufs", "Champignons", "Pommes de terre", "Persil", "Oignon"]],
+["Polenta crémeuse aux légumes grillés","Végétarien",20,4.7,["Polenta", "Lait", "Eau", "Courgette", "Poivron", "Parmesan"]],
+["Bowl de quinoa, avocat et haricots rouges","Végétarien",20,5.9,["Quinoa", "Avocats", "Haricots rouges égouttés", "Maïs égoutté", "Tomates", "Citron"]],
+["Gratin de gnocchis aux épinards","Végétarien",15,5.2,["Gnocchis", "Épinards", "Crème", "Mozzarella", "Parmesan"]],
+["Poivrons farcis au riz et haricots rouges","Végétarien",25,5.0,["Poivrons", "Riz", "Haricots rouges égouttés", "Tomates concassées", "Oignon", "Fromage râpé"]],
+["Crêpes salées aux épinards et béchamel","Végétarien",25,5.4,["Farine", "Œufs", "Lait", "Épinards", "Beurre", "Fromage râpé"]],
+["Salade tiède de lentilles, carottes et chèvre","Végétarien",15,4.6,["Lentilles vertes", "Carottes", "Fromage de chèvre", "Salade verte", "Vinaigre", "Moutarde"]],
+["Riz pilaf aux légumes et amandes","Végétarien",20,4.8,["Riz", "Petits pois", "Carottes", "Amandes effilées", "Oignon", "Bouillon de légumes"]],
+["Tacos végétariens aux patates douces","Végétarien",25,5.2,["Tortillas", "Patates douces", "Haricots noirs égouttés", "Avocat", "Yaourt nature", "Paprika"]],
+["Gratin de chou-fleur au curry et riz","Végétarien",20,4.5,["Chou-fleur", "Riz", "Lait", "Farine", "Beurre", "Fromage râpé", "Curry"]],
+["Pitas garnies de falafels et crudités","Végétarien",25,5.5,["Pains pita", "Pois chiches égouttés", "Farine", "Persil", "Concombre", "Tomates", "Yaourt nature"]],
+["Tian de légumes et haricots blancs","Végétarien",25,4.9,["Courgettes", "Aubergine", "Tomates", "Haricots blancs égouttés", "Ail", "Herbes de Provence"]],
+["Macaronis au pesto de petits pois","Végétarien",15,4.2,["Macaronis", "Petits pois", "Parmesan", "Crème", "Amandes", "Citron"]]
+];
+
+/* Estimations indicatives par dessert : calculées selon les ingrédients et le type de préparation. */
+desserts.forEach(d=>{
+ const n=d.name.toLowerCase(), items=d.items.map(x=>String(x).toLowerCase());
+ let cost=2.2+items.length*0.22;
+ if(items.some(x=>/chocolat|mascarpone|amandes|fruits rouges|fraise|abricot|cerise/.test(x)))cost+=0.65;
+ if(items.some(x=>/beurre|crème|creme/.test(x)))cost+=0.35;
+ if(/tiramisu|charlotte|bavarois|financiers|panna cotta/.test(n))cost+=0.8;
+ d.cost=Math.round(cost*10)/10;
+ if(/crêpe|pancake|gaufre|pain perdu/.test(n))d.time=20;
+ else if(/mousse|compote|fruits|bananes poêlées|pommes au four/.test(n))d.time=25;
+ else if(/tarte|flan|gâteau|gateau|cake|brownie|quatre-quarts|far breton|madeleine|financier|beignet/.test(n))d.time=45;
+ else if(/tiramisu|charlotte|bavarois|panna cotta|île flottante/.test(n))d.time=35;
+ else d.time=30;
+});
+
+let recipeTab='dishes';
+const days=["Lundi","Mardi","Mercredi","Jeudi","Vendredi","Samedi","Dimanche"];
+const DEFAULT_STATE={people:4,budget:80,budgetPerPerson:20,spent:[],menu:[],checks:[],vegetarianOnly:false};
+function loadState(){
+ try{
+  const raw=localStorage.getItem("miambudget");
+  if(!raw)return {...DEFAULT_STATE};
+  const parsed=JSON.parse(raw);
+  if(!parsed||typeof parsed!=="object"||Array.isArray(parsed))return {...DEFAULT_STATE};
+  const s={...DEFAULT_STATE,...parsed};
+  s.people=Math.max(1,Math.min(15,Number(s.people)||4));
+  s.budgetPerPerson=Number.isFinite(Number(s.budgetPerPerson))?Math.max(0,Number(s.budgetPerPerson)):Math.max(0,Number(s.budget)/s.people);
+  s.budget=s.people*s.budgetPerPerson;
+  s.spent=Array.isArray(s.spent)?s.spent.filter(x=>x&&typeof x==="object"&&Number.isFinite(Number(x.amount))&&Number(x.amount)>=0).map(x=>({...x,amount:Number(x.amount),date:String(x.date||"")})):[];
+  s.menu=Array.isArray(s.menu)?s.menu.filter(x=>x&&typeof x==="object"):[];
+  s.checks=Array.isArray(s.checks)?s.checks.filter(x=>typeof x==="string"):[];
+  return s;
+ }catch(err){console.warn("Données locales illisibles, démarrage avec les réglages par défaut.",err);return {...DEFAULT_STATE};}
+}
+let state=loadState();
+function save(){
+ try{localStorage.setItem("miambudget",JSON.stringify(state));return true;}
+ catch(err){console.error("Impossible d'enregistrer MiamBudget",err);alert("La sauvegarde locale a échoué (espace de stockage indisponible). Exporte une sauvegarde et libère de l'espace avant de continuer.");return false;}
+}
+function money(n){return Number(n||0).toLocaleString("fr-FR",{style:"currency",currency:"EUR"});}
+function scaled(r){return r[3]*state.people/4;}
+function generateWeek(){let available=recipes.filter(r=>!state.vegetarianOnly||r[1]==="Végétarien");let pool=[...available].sort(()=>Math.random()-.5);state.menu=Array.from({length:14},(_,i)=>({day:days[Math.floor(i/2)],meal:i%2?"Soir":"Midi",idx:recipes.indexOf(pool[i%pool.length]),dessertIdx:Math.floor(Math.random()*desserts.length)}));state.checks=[];save();render();show("menus");}
+function setDiet(mode){state.vegetarianOnly=mode==="vegetarian";save();generateWeek();}
+function show(p){document.querySelectorAll("main>section").forEach(s=>s.classList.add("hidden"));document.getElementById(p).classList.remove("hidden");document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("active",b.dataset.page===p));render();}
+function replaceMeal(i,v){state.menu[i].idx=Number(v);save();renderMenus();}
+function replaceDessert(i,v){state.menu[i].dessertIdx=Number(v);save();renderMenus();}
+
+const dessertQuantities={"farine": [250, "g"], "sucre": [150, "g"], "sucre glace": [100, "g"], "beurre": [125, "g"], "oeufs": [4, "pièces"], "oeuf": [4, "pièces"], "jaunes d'oeufs": [4, "pièces"], "blancs d'oeufs": [4, "pièces"], "lait": [75, "cl"], "creme": [25, "cl"], "chocolat": [200, "g"], "pommes": [700, "g"], "poires": [700, "g"], "bananes": [4, "pièces"], "fraises": [400, "g"], "fruits rouges": [400, "g"], "fruits de saison": [500, "g"], "pate brisee": [1, "rouleau"], "pate sablee": [1, "rouleau"], "pate feuilletee": [1, "rouleau"], "fromage blanc": [500, "g"], "yaourt": [1, "pot"], "yaourt nature": [1, "pot"], "riz rond": [100, "g"], "semoule fine": [100, "g"], "mascarpone": [250, "g"], "citrons": [2, "pièces"], "citron": [1, "pièce"], "mirabelles": [400, "g"], "oranges": [2, "pièces"], "cannelle": [2, "g"], "eau": [20, "cl"], "vanille": [1, "gousse"], "maisena": [40, "g"], "huile": [10, "cl"], "levure": [1, "sachet"], "cerises": [400, "g"], "poudre d'amandes": [100, "g"], "abricots": [400, "g"], "pruneaux": [150, "g"], "carottes": [250, "g"], "raisins secs": [80, "g"], "miel": [60, "g"], "gelatine": [4, "feuilles"], "fruits": [300, "g"], "biscuits a la cuillere": [200, "g"], "cafe": [10, "cl"], "puree de fruits": [300, "g"], "confiture": [100, "g"], "ananas": [300, "g"], "pain rassis": [250, "g"], "brioche": [250, "g"], "speculoos": [100, "g"]};
+function dessertQuantity(name){const key=String(name).toLocaleLowerCase("fr-FR").normalize("NFD").replace(/[\\u0300-\\u036f]/g,"").replace(/[’']/g,"'").trim();return dessertQuantities[key]||null;}
+function toggleDessertRecipe(i){
+ const panel=document.getElementById("dessert-recipe-"+i);
+ if(!panel)return;
+ const button=panel.previousElementSibling;
+ const opening=panel.classList.contains("hidden");
+ panel.classList.toggle("hidden",!opening);
+ if(button){
+  button.setAttribute("aria-expanded",String(opening));
+  button.textContent=opening?"🍰 Masquer la fiche dessert":"🍰 Voir les ingrédients et la préparation";
+ }
+}
+function renderMenus(){
+ const allTab=document.getElementById("diet-all"),vegTab=document.getElementById("diet-vegetarian");if(allTab&&vegTab){allTab.className=state.vegetarianOnly?"secondary":"";vegTab.className=state.vegetarianOnly?"":"secondary";document.getElementById("diet-note").textContent=state.vegetarianOnly?"Mode végétarien activé : aucun plat à base de viande ou de poisson ne sera proposé.":"Choisis des menus classiques ou 100 % végétariens. Le choix s’applique aux 14 repas et aux remplacements de plats."}
+ let el=document.getElementById("menu-list");
+ if(!state.menu.length){el.innerHTML='<div class="card">Aucun menu pour le moment. Génère ta première semaine.</div>';return;}
+ const rows=state.menu.map((m,i)=>{
+  let r=recipes[m.idx]||recipes[0], data=recipeCards[r[0]], factor=state.people/4;
+  if(m.dessertIdx===undefined||!desserts[m.dessertIdx])m.dessertIdx=(i*7)%desserts.length;
+  let d=desserts[m.dessertIdx], dsteps=dessertSteps(d.name).map(x=>`<li style="margin-bottom:8px">${x}</li>`).join("");
+  let ditems=d.items.map(x=>{let q=dessertQuantity(x);return `<li>${q?`${(q[0]*factor).toLocaleString("fr-FR",{maximumFractionDigits:1})} ${q[1]}`:"Quantité à préciser"} — ${x}</li>`}).join("");
+  let ingredients=data?data.items.map(x=>`<li>${typeof x[1]==="number"?`${(x[1]*factor).toLocaleString("fr-FR",{maximumFractionDigits:1})} ${x[2]}`:"Quantité à préciser"} — ${x[0]}</li>`).join(""):r[4].map(x=>`<li>${x} — quantité à préciser</li>`).join("");
+  let steps=data?data.steps.map(x=>`<li style="margin-bottom:8px">${x}</li>`).join(""):"<li>Préparer et laver les ingrédients, puis les tailler.</li><li>Cuire les ingrédients les plus longs en premier.</li><li>Assembler, assaisonner et poursuivre la cuisson jusqu’à cuisson complète.</li><li>Goûter et rectifier l’assaisonnement avant de servir.</li>";
+  return `<tr>
+   <td><strong>${m.day}</strong></td>
+   <td>${m.meal}</td>
+   <td><strong>${r[0]}</strong><div class="muted">${r[2]} min</div>
+    <label class="table-replace">Changer le plat</label>
+    <select aria-label="Remplacer ${r[0]}" onchange="replaceMeal(${i},this.value)">${recipes.map((x,j)=>({x,j})).filter(o=>!state.vegetarianOnly||o.x[1]==="Végétarien").map(({x,j})=>`<option value="${j}" ${j===m.idx?"selected":""}>${x[0]}</option>`).join("")}</select>
+   </td>
+   <td class="cost-cell">${money(scaled(r))}</td>
+   <td><details class="recipe-dropdown"><summary>📖 Voir la fiche</summary>
+    <div class="dropdown-content">
+     <div class="pill">${r[1]} • ${r[2]} min • estimation ${money(scaled(r))} pour ${state.people} personnes</div>
+     <h4>Ingrédients pour ${state.people} personnes</h4><ul>${ingredients}</ul>
+     <h4>Préparation</h4><ol>${steps}</ol>
+     ${data?`<div class="tip"><b>Astuce anti-gaspillage</b><div>${data.tip}</div></div>`:"<p class='muted'>Quantités et étapes indicatives : vérifier les proportions selon les produits utilisés.</p>"}
+    </div>
+   </details></td>
+   <td><strong>${d.name}</strong><div class="muted">${d.time} min</div>
+    <label class="table-replace">Changer le dessert</label>
+    <select aria-label="Remplacer le dessert ${d.name}" onchange="replaceDessert(${i},this.value)">${desserts.map((x,j)=>`<option value="${j}" ${j===m.dessertIdx?"selected":""}>${x.name}</option>`).join("")}</select>
+    <button type="button" class="dessert-toggle" onclick="toggleDessertRecipe(${i})" aria-expanded="false" aria-controls="dessert-recipe-${i}">🍰 Voir les ingrédients et la préparation</button>
+    <div id="dessert-recipe-${i}" class="dropdown-content dessert-recipe-content hidden">
+     <div class="pill">Dessert • ${d.time} min • estimation ${money(d.cost*factor)} pour ${state.people} personnes</div>
+     <h4>Ingrédients pour ${state.people} personnes</h4>
+     <ul>${ditems || "<li>Ingrédients à compléter pour cette recette.</li>"}</ul>
+     <h4>Préparation</h4><ol>${dsteps}</ol>
+     <p class="muted">Fiche de base indicative : vérifier les proportions, la cuisson et le repos.</p>
+    </div>
+   </td>
+  </tr>`;
+ }).join("");
+ const total=state.menu.reduce((sum,m)=>sum+scaled(recipes[m.idx]||recipes[0])+((desserts[m.dessertIdx]||desserts[0]).cost*state.people/4),0);
+ el.innerHTML=`<div class="menu-summary"><strong>Menu de la semaine — ${state.menu.length} repas</strong><span>Estimation plats + desserts : ${money(total)}</span></div>
+ <div class="table-wrap"><table class="menu-table"><thead><tr><th>Jour</th><th>Repas</th><th>Plat proposé</th><th>Coût plat</th><th>Fiche plat</th><th>Dessert proposé</th></tr></thead><tbody>${rows}</tbody></table></div>`;
+}
+
+const recipeCards = {
+"Poulet rôti, pommes de terre et carottes": {
+items:[["Cuisses de poulet",4,"pièces"],["Pommes de terre",800,"g"],["Carottes",500,"g"],["Oignon",1,"pièce"],["Huile",2,"c. à soupe"],["Thym",1,"branche"],["Sel et poivre",1,"selon goût"]],
+steps:["Préchauffer le four à 200 °C.","Éplucher les pommes de terre et les carottes. Les couper en morceaux réguliers. Émincer l’oignon.","Déposer les légumes dans un plat, ajouter l’huile, le thym, le sel et le poivre. Mélanger.","Poser les cuisses de poulet sur les légumes. Saler et poivrer.","Cuire environ 45 à 55 minutes à 200 °C, en retournant les légumes à mi-cuisson. Vérifier que le poulet est bien cuit à cœur."],tip:"Garder les os et les parures de légumes pour préparer un bouillon."
+},
+"Pâtes à la sauce tomate et lentilles": {
+items:[["Pâtes",320,"g"],["Lentilles vertes",160,"g"],["Tomates concassées",400,"g"],["Oignon",1,"pièce"],["Carotte",1,"pièce"],["Huile",1,"c. à soupe"],["Herbes de Provence",1,"c. à café"]],
+steps:["Rincer les lentilles. Les cuire dans une casserole d’eau non salée pendant 20 à 25 minutes, puis égoutter.","Émincer l’oignon et couper la carotte en petits dés.","Faire revenir l’oignon et la carotte avec l’huile pendant 5 minutes.","Ajouter les tomates, les herbes et les lentilles. Laisser mijoter 15 minutes. Saler et poivrer.","Cuire les pâtes dans une grande casserole d’eau bouillante salée, selon le temps indiqué sur le paquet. Égoutter et servir avec la sauce."],tip:"La sauce se congèle très bien en portions."
+},
+"Omelette aux pommes de terre et salade": {
+items:[["Œufs",8,"pièces"],["Pommes de terre",500,"g"],["Oignon",1,"pièce"],["Salade verte",1,"pièce"],["Huile",2,"c. à soupe"],["Vinaigre",1,"c. à soupe"]],
+steps:["Éplucher les pommes de terre et les couper en fines rondelles. Émincer l’oignon.","Faire cuire les pommes de terre et l’oignon à feu moyen dans une poêle avec l’huile, 15 à 20 minutes, jusqu’à ce qu’ils soient tendres.","Battre les œufs dans un saladier avec sel et poivre. Ajouter les pommes de terre tiédies.","Verser dans la poêle et cuire à feu doux 5 à 7 minutes. Retourner à l’aide d’une assiette et cuire l’autre face 3 à 4 minutes.","Laver et essorer la salade. Assaisonner avec vinaigre, huile, sel et poivre."],tip:"Une tortilla froide peut être emportée le lendemain."
+},
+"Chili doux aux haricots rouges": {
+items:[["Haricots rouges égouttés",500,"g"],["Riz",250,"g"],["Tomates concassées",400,"g"],["Maïs égoutté",150,"g"],["Oignon",1,"pièce"],["Poivron",1,"pièce"],["Paprika doux",1,"c. à café"]],
+steps:["Rincer et égoutter les haricots rouges et le maïs.","Émincer l’oignon et couper le poivron en dés.","Faire revenir l’oignon et le poivron 5 minutes dans un peu d’huile.","Ajouter les tomates, le paprika, les haricots et le maïs. Laisser mijoter 20 minutes à feu doux. Saler et poivrer.","Cuire le riz dans de l’eau bouillante salée, égoutter et servir avec le chili."],tip:"Préparer une portion supplémentaire : le chili est encore meilleur réchauffé."
+},
+"Hachis parmentier maison": {
+items:[["Bœuf haché",400,"g"],["Pommes de terre",900,"g"],["Oignon",1,"pièce"],["Lait",15,"cl"],["Beurre",30,"g"],["Fromage râpé",60,"g"]],
+steps:["Préchauffer le four à 190 °C. Éplucher et couper les pommes de terre en morceaux.","Cuire les pommes de terre 20 minutes dans l’eau bouillante salée. Égoutter puis écraser avec le lait chaud et le beurre.","Émincer l’oignon et le faire revenir. Ajouter le bœuf haché et cuire 8 à 10 minutes. Assaisonner.","Étaler la viande dans un plat à gratin, recouvrir de purée et parsemer de fromage râpé.","Enfourner 15 à 20 minutes jusqu’à ce que le dessus soit doré."],tip:"Utiliser un reste de pot-au-feu ou de viande cuite à la place du bœuf haché."
+},
+"Quiche aux légumes et salade": {
+items:[["Pâte brisée",1,"rouleau"],["Œufs",3,"pièces"],["Crème",20,"cl"],["Légumes de saison",400,"g"],["Fromage râpé",70,"g"],["Salade",1,"pièce"]],
+steps:["Préchauffer le four à 180 °C. Foncer un moule avec la pâte et piquer le fond.","Couper les légumes en petits morceaux. Les faire revenir à la poêle jusqu’à ce qu’ils soient tendres et que l’eau de végétation soit évaporée.","Battre les œufs avec la crème, saler et poivrer.","Répartir les légumes sur la pâte, verser l’appareil et ajouter le fromage.","Cuire 35 à 40 minutes à 180 °C. Servir avec la salade lavée et assaisonnée."],tip:"Remplacer les légumes selon la saison ou utiliser des légumes déjà cuits."
+},
+"Riz sauté aux légumes et œufs": {
+items:[["Riz",300,"g"],["Œufs",4,"pièces"],["Légumes mélangés",400,"g"],["Oignon",1,"pièce"],["Huile",2,"c. à soupe"],["Sauce soja",2,"c. à soupe"]],
+steps:["Cuire le riz dans l’eau bouillante salée. Égoutter et laisser tiédir. Un riz cuit la veille convient très bien s’il a été refroidi rapidement et conservé au réfrigérateur.","Couper les légumes en petits dés et émincer l’oignon.","Faire revenir les légumes et l’oignon dans une grande poêle ou un wok pendant 6 à 8 minutes.","Pousser les légumes sur le côté. Brouiller les œufs dans la poêle puis mélanger.","Ajouter le riz et la sauce soja. Faire sauter 3 à 4 minutes à feu vif et servir immédiatement."],tip:"C’est une excellente recette pour utiliser les petits restes de légumes."
+},
+"Curry de pois chiches et riz": {
+items:[["Pois chiches égouttés",500,"g"],["Riz",250,"g"],["Lait de coco",20,"cl"],["Tomates concassées",200,"g"],["Oignon",1,"pièce"],["Curry doux",2,"c. à café"]],
+steps:["Rincer et égoutter les pois chiches.","Émincer l’oignon et le faire revenir 5 minutes dans un peu d’huile.","Ajouter le curry, les tomates, le lait de coco et les pois chiches.","Laisser mijoter 15 à 20 minutes à feu doux. Rectifier l’assaisonnement.","Cuire le riz dans une casserole d’eau bouillante salée. Égoutter et servir avec le curry."],tip:"Ajouter des épinards ou des légumes de saison en fin de cuisson."
+},
+"Gratin de pâtes au jambon": {
+items:[["Pâtes",320,"g"],["Jambon",200,"g"],["Crème",20,"cl"],["Fromage râpé",100,"g"],["Moutarde",1,"c. à café"]],
+steps:["Préchauffer le four à 190 °C.","Cuire les pâtes dans une grande casserole d’eau bouillante salée en retirant 2 minutes au temps indiqué. Égoutter.","Couper le jambon en lanières. Mélanger avec les pâtes, la crème et la moutarde.","Verser dans un plat à gratin et parsemer de fromage râpé.","Enfourner 15 à 20 minutes jusqu’à ce que le dessus soit gratiné."],tip:"Ajouter des petits pois ou des brocolis pour compléter le plat."
+},
+"Soupe de légumes et tartines au fromage": {
+items:[["Légumes variés",800,"g"],["Pommes de terre",200,"g"],["Oignon",1,"pièce"],["Eau ou bouillon",1,"litre"],["Pain",4,"tranches"],["Fromage",120,"g"]],
+steps:["Laver et éplucher les légumes si nécessaire. Les couper en morceaux.","Faire revenir l’oignon émincé dans une casserole avec un peu d’huile.","Ajouter les légumes, les pommes de terre et le bouillon. Porter à ébullition puis cuire 25 à 30 minutes.","Mixer la soupe jusqu’à obtenir la texture souhaitée. Ajuster l’assaisonnement.","Garnir le pain de fromage et faire dorer sous le gril du four. Servir avec la soupe."],tip:"La soupe se conserve 2 à 3 jours au réfrigérateur dans un récipient fermé."
+},
+"Poisson au four, semoule et courgettes": {
+items:[["Filets de poisson blanc",4,"pièces (120 à 150 g)"],["Semoule",250,"g"],["Courgettes",500,"g"],["Citron",1,"pièce"],["Huile d’olive",2,"c. à soupe"]],
+steps:["Préchauffer le four à 180 °C.","Laver les courgettes et les couper en demi-rondelles. Les faire revenir 8 à 10 minutes dans une poêle avec un peu d’huile.","Déposer les filets de poisson dans un plat. Ajouter jus de citron, sel, poivre et un filet d’huile.","Cuire au four environ 12 à 18 minutes selon l’épaisseur, jusqu’à ce que le poisson soit opaque et se détache facilement.","Préparer la semoule selon les indications du paquet et servir avec le poisson et les courgettes."],tip:"Choisir le poisson blanc en promotion ou surgelé nature pour maîtriser le coût."
+},
+"Lasagnes aux épinards et ricotta":{items:[["Feuilles de lasagnes", 250, "g"], ["Épinards", 500, "g"], ["Ricotta", 250, "g"], ["Tomates concassées", 400, "g"], ["Oignon", 1, "pièce"], ["Parmesan", 50, "g"]],steps:["Faire revenir l’oignon ciselé puis ajouter les tomates, saler et poivrer. Mijoter 10 minutes.", "Faire tomber les épinards à la poêle, les égoutter et les mélanger à la ricotta.", "Monter les lasagnes en alternant sauce tomate, feuilles et mélange épinards-ricotta.", "Terminer par le parmesan et cuire 35 à 40 minutes à 180 °C."],tip:"Adapter les légumes à la saison et utiliser les restes pour limiter le gaspillage."},
+"Boulettes de lentilles et semoule":{items:[["Lentilles vertes", 250, "g"], ["Semoule", 160, "g"], ["Carotte", 1, "pièce"], ["Oignon", 1, "pièce"], ["Farine", 30, "g"], ["Cumin", 1, "c. à café"]],steps:["Cuire les lentilles 20 à 25 minutes puis bien les égoutter. Préparer la semoule.", "Écraser grossièrement les lentilles et mélanger avec carotte râpée, oignon haché, farine et cumin.", "Former des boulettes et les déposer sur une plaque huilée.", "Cuire 20 minutes à 190 °C en retournant à mi-cuisson. Servir avec la semoule."],tip:"Adapter les légumes à la saison et utiliser les restes pour limiter le gaspillage."},
+"Curry de légumes et tofu au coco":{items:[["Tofu nature", 300, "g"], ["Lait de coco", 20, "cl"], ["Riz", 250, "g"], ["Carottes", 2, "pièces"], ["Courgette", 1, "pièce"], ["Pâte de curry", 1, "c. à soupe"]],steps:["Cuire le riz. Couper le tofu en dés et le faire dorer dans une sauteuse.", "Ajouter les carottes en rondelles et la courgette en dés. Faire revenir 5 minutes.", "Incorporer la pâte de curry et le lait de coco.", "Laisser mijoter 12 à 15 minutes. Rectifier l’assaisonnement et servir avec le riz."],tip:"Adapter les légumes à la saison et utiliser les restes pour limiter le gaspillage."},
+"Gratin de patate douce et pois chiches":{items:[["Patates douces", 800, "g"], ["Pois chiches égouttés", 250, "g"], ["Crème", 20, "cl"], ["Fromage râpé", 100, "g"], ["Ail", 1, "gousse"], ["Paprika", 1, "c. à café"]],steps:["Préchauffer le four à 190 °C. Éplucher les patates douces et les couper en fines rondelles.", "Mélanger la crème avec l’ail haché, le paprika, sel et poivre.", "Disposer les rondelles et les pois chiches dans un plat. Verser la crème assaisonnée.", "Couvrir de fromage et cuire 40 à 45 minutes jusqu’à ce que les patates soient tendres."],tip:"Adapter les légumes à la saison et utiliser les restes pour limiter le gaspillage."},
+"Risotto aux champignons et parmesan":{items:[["Riz arborio", 300, "g"], ["Champignons", 400, "g"], ["Parmesan", 70, "g"], ["Oignon", 1, "pièce"], ["Bouillon de légumes", 1, "l"], ["Beurre", 30, "g"]],steps:["Chauffer le bouillon et le maintenir frémissant. Faire revenir l’oignon et les champignons dans un peu de beurre.", "Ajouter le riz et le nacrer 2 minutes en remuant.", "Verser le bouillon louche après louche, en remuant, jusqu’à absorption, environ 18 minutes.", "Hors du feu, incorporer le reste du beurre et le parmesan."],tip:"Adapter les légumes à la saison et utiliser les restes pour limiter le gaspillage."},
+"Chakchouka aux pois chiches et œufs":{items:[["Œufs", 4, "pièces"], ["Pois chiches égouttés", 250, "g"], ["Poivron", 1, "pièce"], ["Tomates concassées", 400, "g"], ["Oignon", 1, "pièce"], ["Paprika", 1, "c. à café"]],steps:["Faire revenir l’oignon et le poivron émincés 5 minutes.", "Ajouter tomates, paprika, sel et poivre. Laisser compoter 10 minutes.", "Ajouter les pois chiches égouttés et poursuivre 5 minutes.", "Creuser quatre puits, casser les œufs, couvrir et cuire 5 à 8 minutes."],tip:"Adapter les légumes à la saison et utiliser les restes pour limiter le gaspillage."},
+"Galettes de courgettes, feta et salade":{items:[["Courgettes", 500, "g"], ["Feta", 150, "g"], ["Œufs", 2, "pièces"], ["Farine", 80, "g"], ["Salade verte", 1, "pièce"], ["Yaourt nature", 1, "pot"]],steps:["Râper les courgettes, saler légèrement et laisser dégorger 10 minutes. Les presser.", "Mélanger avec la feta émiettée, les œufs et la farine.", "Former de petites galettes et les faire dorer 3 à 4 minutes par face.", "Servir avec une salade et une sauce au yaourt citronnée."],tip:"Adapter les légumes à la saison et utiliser les restes pour limiter le gaspillage."},
+"Parmentier végétarien aux lentilles":{items:[["Lentilles vertes", 250, "g"], ["Pommes de terre", 800, "g"], ["Carottes", 2, "pièces"], ["Oignon", 1, "pièce"], ["Lait", 15, "cl"], ["Beurre", 40, "g"]],steps:["Cuire les lentilles 20 à 25 minutes puis égoutter.", "Faire revenir l’oignon et les carottes en dés. Ajouter les lentilles et un peu de bouillon.", "Cuire les pommes de terre, les écraser avec le lait et le beurre.", "Répartir les lentilles dans un plat, couvrir de purée et gratiner 15 à 20 minutes à 200 °C."],tip:"Adapter les légumes à la saison et utiliser les restes pour limiter le gaspillage."},
+"Pâtes crémeuses au brocoli et citron":{items:[["Pâtes", 320, "g"], ["Brocoli", 400, "g"], ["Crème", 15, "cl"], ["Citron", 1, "pièce"], ["Parmesan", 50, "g"]],steps:["Cuire les fleurettes de brocoli 6 à 7 minutes dans l’eau bouillante salée.", "Cuire les pâtes al dente et réserver une louche d’eau de cuisson.", "Chauffer la crème avec le zeste et un peu de jus de citron.", "Mélanger pâtes et brocoli avec la crème. Détendre avec l’eau de cuisson et servir avec parmesan."],tip:"Adapter les légumes à la saison et utiliser les restes pour limiter le gaspillage."},
+"Burritos aux haricots noirs et maïs":{items:[["Tortillas", 4, "pièces"], ["Haricots noirs égouttés", 250, "g"], ["Maïs égoutté", 120, "g"], ["Riz", 120, "g"], ["Tomates", 2, "pièces"], ["Fromage râpé", 80, "g"]],steps:["Cuire le riz. Rincer et égoutter les haricots noirs.", "Mélanger haricots, maïs, tomates en dés et riz. Assaisonner au paprika.", "Réchauffer les tortillas et répartir la garniture au centre avec le fromage.", "Replier les côtés, rouler et dorer les burritos à la poêle."],tip:"Adapter les légumes à la saison et utiliser les restes pour limiter le gaspillage."},
+"Tarte rustique aux légumes et chèvre":{items:[["Pâte brisée", 1, "rouleau"], ["Courgette", 1, "pièce"], ["Poivron", 1, "pièce"], ["Fromage de chèvre", 120, "g"], ["Oignon", 1, "pièce"], ["Moutarde", 1, "c. à soupe"]],steps:["Préchauffer le four à 190 °C. Couper les légumes en petits morceaux.", "Les faire revenir 8 minutes à la poêle pour évacuer une partie de leur eau.", "Étaler la moutarde au centre de la pâte, répartir les légumes et le chèvre.", "Rabattre les bords et cuire 30 à 35 minutes."],tip:"Adapter les légumes à la saison et utiliser les restes pour limiter le gaspillage."},
+"Nouilles sautées aux légumes et cacahuètes":{items:[["Nouilles", 300, "g"], ["Carottes", 2, "pièces"], ["Chou chinois", 250, "g"], ["Sauce soja", 3, "c. à soupe"], ["Cacahuètes", 40, "g"], ["Huile", 1, "c. à soupe"]],steps:["Cuire les nouilles selon le paquet puis égoutter.", "Tailler les carottes en bâtonnets et émincer le chou.", "Saisir les légumes 5 à 6 minutes dans un wok ou une grande poêle.", "Ajouter nouilles et sauce soja, faire sauter 2 minutes et parsemer de cacahuètes."],tip:"Adapter les légumes à la saison et utiliser les restes pour limiter le gaspillage."},
+"Aubergines farcies au boulgour et feta":{items:[["Aubergines", 2, "pièces"], ["Boulgour", 160, "g"], ["Feta", 120, "g"], ["Tomates", 2, "pièces"], ["Oignon", 1, "pièce"], ["Herbes de Provence", 1, "c. à café"]],steps:["Couper les aubergines en deux, quadriller la chair et cuire 20 minutes à 190 °C.", "Cuire le boulgour. Faire revenir oignon, tomates et chair d’aubergine prélevée.", "Mélanger avec le boulgour et la feta émiettée.", "Garnir les demi-aubergines et remettre au four 10 minutes."],tip:"Adapter les légumes à la saison et utiliser les restes pour limiter le gaspillage."},
+"Soupe-repas de pois cassés et croûtons":{items:[["Pois cassés", 250, "g"], ["Carottes", 2, "pièces"], ["Oignon", 1, "pièce"], ["Bouillon de légumes", 1, "l"], ["Pain", 4, "tranches"], ["Huile", 1, "c. à soupe"]],steps:["Rincer les pois cassés. Éplucher les carottes et émincer l’oignon.", "Mettre légumes et pois cassés dans une casserole avec le bouillon.", "Porter à ébullition puis cuire à petits frémissements 40 à 45 minutes.", "Mixer selon la texture souhaitée. Faire dorer le pain en croûtons et servir."],tip:"Adapter les légumes à la saison et utiliser les restes pour limiter le gaspillage."},
+"Pizza blanche aux champignons et mozzarella":{items:[["Pâte à pizza", 1, "pièce"], ["Champignons", 250, "g"], ["Mozzarella", 2, "boules"], ["Crème fraîche", 10, "cl"], ["Oignon", 1, "pièce"], ["Origan", 1, "c. à café"]],steps:["Préchauffer le four à 220 °C. Émincer champignons et oignon.", "Faire revenir les champignons à feu vif pour évaporer leur eau.", "Étaler la crème sur la pâte, répartir champignons, oignon et mozzarella.", "Ajouter l’origan et cuire 12 à 15 minutes."],tip:"Adapter les légumes à la saison et utiliser les restes pour limiter le gaspillage."},
+"Pommes de terre farcies au fromage frais":{items:[["Pommes de terre", 4, "grosses pièces"], ["Fromage frais", 150, "g"], ["Yaourt nature", 1, "pot"], ["Ciboulette", 1, "bouquet"], ["Salade verte", 1, "pièce"]],steps:["Laver les pommes de terre et les cuire au four à 200 °C pendant 45 à 55 minutes.", "Mélanger fromage frais, yaourt, ciboulette ciselée, sel et poivre.", "Ouvrir les pommes de terre en croix et écraser légèrement la chair.", "Garnir avec la préparation et servir avec une salade."],tip:"Adapter les légumes à la saison et utiliser les restes pour limiter le gaspillage."},
+"Couscous végétarien aux légumes et pois chiches":{items:[["Semoule", 300, "g"], ["Pois chiches égouttés", 250, "g"], ["Carottes", 3, "pièces"], ["Courgettes", 2, "pièces"], ["Navets", 2, "pièces"], ["Concentré de tomate", 1, "c. à soupe"]],steps:["Couper carottes, navets et courgettes en morceaux.", "Faire revenir les légumes puis ajouter concentré de tomate, épices et eau à hauteur.", "Laisser mijoter 25 minutes puis ajouter les pois chiches pour 10 minutes.", "Préparer la semoule et servir avec les légumes et leur bouillon."],tip:"Adapter les légumes à la saison et utiliser les restes pour limiter le gaspillage."},
+"Omelette aux champignons et pommes de terre":{items:[["Œufs", 8, "pièces"], ["Champignons", 250, "g"], ["Pommes de terre", 400, "g"], ["Persil", 1, "bouquet"], ["Oignon", 1, "pièce"]],steps:["Cuire les pommes de terre en dés dans une poêle avec un peu d’huile.", "Ajouter oignon et champignons émincés. Faire revenir jusqu’à évaporation de l’eau.", "Battre les œufs avec le persil, sel et poivre puis verser sur la garniture.", "Cuire à feu doux jusqu’à prise de l’omelette et servir avec une salade."],tip:"Adapter les légumes à la saison et utiliser les restes pour limiter le gaspillage."},
+"Polenta crémeuse aux légumes grillés":{items:[["Polenta", 200, "g"], ["Lait", 40, "cl"], ["Eau", 40, "cl"], ["Courgette", 1, "pièce"], ["Poivron", 1, "pièce"], ["Parmesan", 50, "g"]],steps:["Couper les légumes en lamelles et les faire griller à la poêle ou au four.", "Porter eau et lait à ébullition avec du sel.", "Verser la polenta en pluie en fouettant puis cuire selon le paquet.", "Incorporer le parmesan et servir avec les légumes grillés."],tip:"Adapter les légumes à la saison et utiliser les restes pour limiter le gaspillage."},
+"Bowl de quinoa, avocat et haricots rouges":{items:[["Quinoa", 240, "g"], ["Avocats", 2, "pièces"], ["Haricots rouges égouttés", 200, "g"], ["Maïs égoutté", 120, "g"], ["Tomates", 2, "pièces"], ["Citron", 1, "pièce"]],steps:["Rincer le quinoa et le cuire 12 à 15 minutes dans deux fois son volume d’eau.", "Égoutter les haricots. Couper tomates et avocats.", "Répartir le quinoa dans quatre bols et ajouter haricots, maïs, tomates et avocat.", "Assaisonner avec jus de citron, huile, sel et poivre."],tip:"Adapter les légumes à la saison et utiliser les restes pour limiter le gaspillage."},
+"Gratin de gnocchis aux épinards":{items:[["Gnocchis", 600, "g"], ["Épinards", 300, "g"], ["Crème", 20, "cl"], ["Mozzarella", 1, "boule"], ["Parmesan", 40, "g"]],steps:["Préchauffer le four à 200 °C. Faire tomber les épinards et les égoutter.", "Cuire les gnocchis selon le paquet.", "Mélanger gnocchis, épinards et crème puis verser dans un plat.", "Ajouter mozzarella et parmesan et gratiner 12 à 15 minutes."],tip:"Adapter les légumes à la saison et utiliser les restes pour limiter le gaspillage."},
+"Poivrons farcis au riz et haricots rouges":{items:[["Poivrons", 4, "pièces"], ["Riz", 160, "g"], ["Haricots rouges égouttés", 200, "g"], ["Tomates concassées", 200, "g"], ["Oignon", 1, "pièce"], ["Fromage râpé", 60, "g"]],steps:["Couper les poivrons en deux et retirer les graines.", "Cuire le riz. Faire revenir l’oignon puis ajouter tomates et haricots rouges.", "Mélanger avec le riz, assaisonner et farcir les demi-poivrons.", "Parsemer de fromage et cuire 30 à 35 minutes à 190 °C."],tip:"Adapter les légumes à la saison et utiliser les restes pour limiter le gaspillage."},
+"Crêpes salées aux épinards et béchamel":{items:[["Farine", 160, "g"], ["Œufs", 2, "pièces"], ["Lait", 35, "cl"], ["Épinards", 350, "g"], ["Beurre", 30, "g"], ["Fromage râpé", 100, "g"]],steps:["Préparer une pâte avec farine, œufs et lait. Laisser reposer 20 minutes.", "Cuire les crêpes dans une poêle légèrement beurrée.", "Réaliser une béchamel avec beurre, farine et lait. Ajouter les épinards cuits et égouttés.", "Garnir les crêpes, parsemer de fromage et faire gratiner quelques minutes."],tip:"Adapter les légumes à la saison et utiliser les restes pour limiter le gaspillage."},
+"Salade tiède de lentilles, carottes et chèvre":{items:[["Lentilles vertes", 250, "g"], ["Carottes", 2, "pièces"], ["Fromage de chèvre", 100, "g"], ["Salade verte", 1, "pièce"], ["Vinaigre", 2, "c. à soupe"], ["Moutarde", 1, "c. à café"]],steps:["Cuire les lentilles 20 à 25 minutes puis égoutter.", "Cuire les carottes en rondelles jusqu’à ce qu’elles soient tendres.", "Préparer une vinaigrette avec moutarde, vinaigre, huile, sel et poivre.", "Mélanger lentilles tièdes, carottes et salade. Ajouter le chèvre émietté."],tip:"Adapter les légumes à la saison et utiliser les restes pour limiter le gaspillage."},
+"Riz pilaf aux légumes et amandes":{items:[["Riz", 300, "g"], ["Petits pois", 150, "g"], ["Carottes", 2, "pièces"], ["Amandes effilées", 40, "g"], ["Oignon", 1, "pièce"], ["Bouillon de légumes", 60, "cl"]],steps:["Faire revenir l’oignon ciselé et les carottes en petits dés.", "Ajouter le riz et le nacrer 2 minutes.", "Verser le bouillon chaud, couvrir et cuire à feu doux environ 15 minutes.", "Ajouter les petits pois en fin de cuisson et parsemer d’amandes torréfiées."],tip:"Adapter les légumes à la saison et utiliser les restes pour limiter le gaspillage."},
+"Tacos végétariens aux patates douces":{items:[["Tortillas", 8, "petites pièces"], ["Patates douces", 500, "g"], ["Haricots noirs égouttés", 200, "g"], ["Avocat", 1, "pièce"], ["Yaourt nature", 1, "pot"], ["Paprika", 1, "c. à café"]],steps:["Couper les patates douces en dés, assaisonner et rôtir 20 à 25 minutes à 200 °C.", "Réchauffer les haricots noirs dans une casserole.", "Garnir les tortillas avec patate douce, haricots et avocat en tranches.", "Ajouter une sauce au yaourt citronnée et servir."],tip:"Adapter les légumes à la saison et utiliser les restes pour limiter le gaspillage."},
+"Gratin de chou-fleur au curry et riz":{items:[["Chou-fleur", 1, "pièce"], ["Riz", 250, "g"], ["Lait", 40, "cl"], ["Farine", 30, "g"], ["Beurre", 30, "g"], ["Fromage râpé", 80, "g"], ["Curry", 1, "c. à café"]],steps:["Cuire les fleurettes de chou-fleur 8 minutes et cuire le riz séparément.", "Réaliser une béchamel avec beurre, farine et lait. Ajouter le curry.", "Disposer chou-fleur et riz dans un plat et napper de béchamel.", "Parsemer de fromage et gratiner 15 à 20 minutes à 200 °C."],tip:"Adapter les légumes à la saison et utiliser les restes pour limiter le gaspillage."},
+"Pitas garnies de falafels et crudités":{items:[["Pains pita", 4, "pièces"], ["Pois chiches égouttés", 400, "g"], ["Farine", 30, "g"], ["Persil", 1, "bouquet"], ["Concombre", 1, "pièce"], ["Tomates", 2, "pièces"], ["Yaourt nature", 1, "pot"]],steps:["Mixer grossièrement les pois chiches avec persil, cumin, ail et farine.", "Former des boulettes aplaties et les faire dorer à la poêle.", "Couper concombre et tomates en petits dés. Mélanger le yaourt avec citron et sel.", "Garnir les pains pita chauds avec falafels, crudités et sauce."],tip:"Adapter les légumes à la saison et utiliser les restes pour limiter le gaspillage."},
+"Tian de légumes et haricots blancs":{items:[["Courgettes", 2, "pièces"], ["Aubergine", 1, "pièce"], ["Tomates", 4, "pièces"], ["Haricots blancs égouttés", 250, "g"], ["Ail", 2, "gousses"], ["Herbes de Provence", 1, "c. à café"]],steps:["Préchauffer le four à 190 °C et couper les légumes en rondelles.", "Répartir les haricots blancs au fond d’un plat avec l’ail haché.", "Ranger les rondelles de légumes en alternance sur les haricots.", "Arroser d’huile, ajouter les herbes et cuire 40 à 45 minutes."],tip:"Adapter les légumes à la saison et utiliser les restes pour limiter le gaspillage."},
+"Macaronis au pesto de petits pois":{items:[["Macaronis", 320, "g"], ["Petits pois", 200, "g"], ["Parmesan", 50, "g"], ["Crème", 10, "cl"], ["Amandes", 30, "g"], ["Citron", 0.5, "pièce"]],steps:["Cuire les petits pois 5 minutes puis les égoutter.", "Mixer les petits pois avec parmesan, amandes, crème et un peu de jus de citron.", "Cuire les macaronis al dente et réserver un peu d’eau de cuisson.", "Mélanger les pâtes avec le pesto et détendre avec l’eau de cuisson si nécessaire."],tip:"Adapter les légumes à la saison et utiliser les restes pour limiter le gaspillage."}
+};
+
+
+// Fiches détaillées des 30 recettes hivernales au fromage (base 4 personnes).
+Object.assign(recipeCards, {"Gratin de pommes de terre au Munster":{"items":[["Pommes de terre",900,"g"],["Munster",200,"g"],["Crème",20,"cl"],["Oignon",1,"pièce"],["Ail",1,"gousse"]],"steps":["Préchauffer le four à 180 °C. Éplucher les pommes de terre et les couper en rondelles fines.","Émincer l’oignon et frotter un plat à gratin avec la gousse d’ail coupée.","Disposer les pommes de terre et l’oignon en couches. Verser la crème assaisonnée de poivre et d’un peu de sel.","Retirer la croûte si souhaité, couper le Munster en tranches et répartir sur le dessus.","Cuire 40 à 45 minutes : les pommes de terre doivent être tendres et le fromage bien gratiné."],"tip":"Servir avec une salade verte pour équilibrer le plat."},"Tartiflette au reblochon et poireaux":{"items":[["Pommes de terre",800,"g"],["Reblochon",250,"g"],["Poireaux",2,"pièces"],["Lardons",150,"g"],["Crème",10,"cl"]],"steps":["Cuire les pommes de terre en robe des champs, les refroidir légèrement puis les couper en rondelles.","Laver les poireaux, les émincer et les faire fondre 8 à 10 minutes à la poêle.","Faire revenir les lardons, égoutter l'excédent de graisse puis mélanger avec les poireaux et les pommes de terre.","Verser dans un plat, ajouter la crème et poivrer. Couper le reblochon en deux dans l'épaisseur et le poser croûte vers le haut.","Enfourner à 190 °C pendant 20 à 25 minutes, jusqu'à ce que le fromage soit fondu et doré."],"tip":"Pour une version végétarienne, supprimer les lardons et ajouter des champignons."},"Croûte forestière au comté":{"items":[["Pain de campagne",4,"tranches"],["Comté",180,"g"],["Champignons",300,"g"],["Crème",10,"cl"],["Ail",1,"gousse"]],"steps":["Nettoyer et émincer les champignons. Les faire sauter à feu vif pour évaporer leur eau.","Ajouter l'ail haché puis la crème. Faire réduire quelques minutes et poivrer.","Griller légèrement les tranches de pain et les déposer sur une plaque.","Répartir les champignons puis le Comté râpé ou en fines lamelles.","Gratiner sous le gril quelques minutes et servir dès que le fromage est fondu."],"tip":"Utiliser un pain de la veille légèrement toasté."},"Tourte au poulet et au brie":{"items":[["Pâte feuilletée",2,"rouleaux"],["Poulet",400,"g"],["Brie",180,"g"],["Champignons",200,"g"],["Crème",10,"cl"],["Oignon",1,"pièce"]],"steps":["Préchauffer le four à 190 °C. Émincer l'oignon et les champignons.","Faire revenir le poulet en dés jusqu'à coloration, ajouter l'oignon et les champignons puis cuire jusqu'à évaporation de l'eau.","Laisser tiédir, incorporer la crème et le Brie en morceaux. Poivrer.","Garnir un moule avec une pâte, ajouter la préparation puis couvrir avec la seconde pâte. Souder les bords et pratiquer une petite cheminée.","Dorer si souhaité et cuire 30 à 35 minutes jusqu'à une pâte bien dorée et un poulet cuit à cœur."],"tip":"Laisser reposer 5 à 10 minutes avant de découper."},"Gratin de courge au bleu et aux noix":{"items":[["Butternut",800,"g"],["Bleu",120,"g"],["Noix",50,"g"],["Crème",15,"cl"],["Oignon",1,"pièce"]],"steps":["Préchauffer le four à 180 °C. Éplucher la courge et la couper en cubes.","Émincer l'oignon et le faire revenir doucement. Ajouter la courge et cuire 8 minutes à couvert avec un petit fond d'eau.","Déposer dans un plat à gratin. Ajouter la crème, le bleu émietté et les noix concassées.","Poivrer, saler légèrement et mélanger délicatement.","Cuire 25 à 30 minutes jusqu'à ce que la courge soit tendre et le dessus gratiné."],"tip":"Le bleu étant salé, goûter avant d'ajouter du sel."},"Soufflé au comté":{"items":[["Comté",120,"g"],["Œufs",4,"pièces"],["Lait",25,"cl"],["Farine",30,"g"],["Beurre",30,"g"]],"steps":["Préchauffer le four à 190 °C. Beurrer généreusement quatre ramequins ou un moule à soufflé.","Réaliser une béchamel épaisse avec le beurre, la farine et le lait chaud. Laisser tiédir puis incorporer le Comté râpé.","Ajouter les jaunes d'œufs un à un. Monter les blancs en neige ferme et les incorporer délicatement.","Remplir les moules aux trois quarts sans salir les bords.","Cuire 18 à 22 minutes sans ouvrir le four. Servir immédiatement."],"tip":"Préparer les moules et la base à l'avance, mais incorporer les blancs juste avant cuisson."},"Quiche au Munster et aux oignons":{"items":[["Pâte brisée",1,"rouleau"],["Munster",180,"g"],["Oignons",2,"pièces"],["Œufs",3,"pièces"],["Crème",20,"cl"]],"steps":["Préchauffer le four à 180 °C. Foncer un moule avec la pâte et piquer le fond.","Émincer les oignons et les faire compoter doucement sans coloration excessive.","Répartir les oignons sur le fond de tarte puis ajouter le Munster en morceaux.","Battre les œufs avec la crème et du poivre. Verser sur la garniture.","Cuire 35 à 40 minutes jusqu'à prise de l'appareil et coloration de la pâte."],"tip":"Une salade de mâche accompagne très bien cette quiche."},"Croziflette au Beaufort":{"items":[["Crozets",300,"g"],["Beaufort",180,"g"],["Oignon",1,"pièce"],["Crème",15,"cl"],["Champignons",200,"g"]],"steps":["Cuire les crozets dans une grande casserole d'eau bouillante salée selon le temps indiqué. Égoutter.","Émincer l'oignon et les champignons. Les faire revenir jusqu'à évaporation de l'eau des champignons.","Mélanger les crozets avec la garniture et la crème. Poivrer.","Verser dans un plat à gratin et couvrir de Beaufort râpé ou en lamelles.","Gratiner 15 à 20 minutes à 190 °C."],"tip":"Remplacer les champignons par des poireaux fondus selon la saison."},"Gratin de chou-fleur au chèvre":{"items":[["Chou-fleur",1,"pièce"],["Chèvre",150,"g"],["Lait",40,"cl"],["Farine",30,"g"],["Beurre",30,"g"]],"steps":["Détailler le chou-fleur en bouquets et le cuire 8 à 10 minutes à l'eau bouillante salée. Égoutter soigneusement.","Préparer une béchamel avec le beurre, la farine et le lait. Assaisonner de poivre et de muscade.","Disposer le chou-fleur dans un plat et napper de béchamel.","Répartir le chèvre en rondelles ou en morceaux sur le dessus.","Cuire 20 à 25 minutes à 190 °C jusqu'à coloration."],"tip":"Bien égoutter le chou-fleur pour éviter un gratin aqueux."},"Pommes de terre farcies au reblochon":{"items":[["Pommes de terre",4,"grosses pièces"],["Reblochon",180,"g"],["Lardons",120,"g"],["Crème",10,"cl"],["Ciboulette",1,"petit bouquet"]],"steps":["Cuire les pommes de terre entières au four à 200 °C pendant 40 à 50 minutes selon leur taille.","Faire revenir les lardons et les égoutter. Couper le reblochon en petits dés.","Ouvrir les pommes de terre en deux et récupérer une partie de la chair sans percer la peau.","Mélanger la chair avec les lardons, la crème, la ciboulette et le reblochon. Garnir les coques.","Remettre au four 10 à 12 minutes pour faire fondre le fromage."],"tip":"Prévoir une pomme de terre de taille régulière par personne."},"Endives gratinées au maroilles":{"items":[["Endives",4,"pièces"],["Maroilles",180,"g"],["Crème",10,"cl"],["Jambon",4,"tranches"],["Beurre",20,"g"]],"steps":["Retirer le cône dur à la base des endives et les cuire à la vapeur ou à l'eau 15 à 20 minutes.","Égoutter soigneusement et presser délicatement pour retirer l'excès d'eau.","Enrouler chaque endive dans une tranche de jambon et disposer dans un plat beurré.","Ajouter la crème et répartir le Maroilles en tranches sur le dessus.","Gratiner 15 à 20 minutes à 190 °C."],"tip":"Pour une version sans viande, remplacer le jambon par des noix concassées."},"Polenta crémeuse au parmesan et champignons":{"items":[["Polenta",180,"g"],["Parmesan",70,"g"],["Champignons",300,"g"],["Lait",50,"cl"],["Beurre",25,"g"]],"steps":["Nettoyer et émincer les champignons. Les faire sauter à la poêle jusqu'à légère coloration.","Porter 70 cl d'eau et le lait à frémissement avec une pincée de sel.","Verser la polenta en pluie en fouettant, puis cuire selon les indications du paquet en remuant.","Hors du feu, incorporer le beurre et le Parmesan râpé.","Servir la polenta crémeuse avec les champignons poêlés et du poivre."],"tip":"Ajuster la texture avec un peu d'eau chaude si la polenta épaissit trop."},"Lasagnes aux épinards et ricotta":{"items":[["Feuilles de lasagnes",9,"feuilles"],["Épinards",500,"g"],["Ricotta",250,"g"],["Tomates concassées",400,"g"],["Mozzarella",125,"g"]],"steps":["Préchauffer le four à 180 °C. Faire tomber les épinards à la poêle puis les égoutter soigneusement.","Mélanger les épinards avec la ricotta, du poivre et une pincée de muscade.","Étaler un peu de tomate au fond du plat, ajouter une couche de feuilles puis une couche de ricotta-épinards.","Répéter les couches et terminer par la tomate et la mozzarella en morceaux.","Cuire 35 à 40 minutes. Laisser reposer 10 minutes avant de servir."],"tip":"Égoutter les épinards pour éviter que les lasagnes rendent trop d'eau."},"Gratin de pâtes au gorgonzola et noix":{"items":[["Pâtes",320,"g"],["Gorgonzola",150,"g"],["Crème",15,"cl"],["Noix",50,"g"],["Parmesan",30,"g"]],"steps":["Préchauffer le four à 190 °C. Cuire les pâtes 2 minutes de moins que le temps indiqué et égoutter.","Faire chauffer doucement la crème et y faire fondre le Gorgonzola en remuant.","Mélanger les pâtes avec la sauce et la moitié des noix concassées.","Verser dans un plat, parsemer de Parmesan et du reste de noix.","Gratiner 10 à 15 minutes. Servir chaud."],"tip":"Ajouter un peu d'eau de cuisson des pâtes si la sauce est trop épaisse."},"Raclette au four en plat complet":{"items":[["Pommes de terre",900,"g"],["Fromage à raclette",400,"g"],["Jambon cru",4,"tranches"],["Cornichons",100,"g"],["Oignon",1,"pièce"]],"steps":["Préchauffer le four à 200 °C. Cuire les pommes de terre à l'eau ou à la vapeur puis les couper en rondelles.","Émincer l'oignon et le faire revenir quelques minutes. Couper le jambon cru en lanières.","Dans un plat, alterner les pommes de terre, l'oignon et le jambon.","Répartir le fromage à raclette sur le dessus.","Enfourner 12 à 15 minutes jusqu'à ce que le fromage soit fondu et légèrement doré. Servir avec les cornichons."],"tip":"Ne pas trop saler : le fromage et la charcuterie le sont déjà."},"Tarte rustique poireaux et chèvre":{"items":[["Pâte brisée",1,"rouleau"],["Poireaux",3,"pièces"],["Chèvre",150,"g"],["Œufs",2,"pièces"],["Crème",15,"cl"]],"steps":["Préchauffer le four à 180 °C. Laver soigneusement les poireaux et les émincer.","Faire fondre les poireaux à la poêle avec un peu de beurre pendant 12 à 15 minutes.","Foncer un moule avec la pâte et piquer le fond. Répartir les poireaux refroidis.","Mélanger les œufs et la crème, verser sur les poireaux puis ajouter le chèvre en rondelles.","Cuire 35 à 40 minutes jusqu'à ce que la garniture soit prise."],"tip":"Bien laver les poireaux entre les feuilles."},"Gratin de ravioles au comté":{"items":[["Ravioles",4,"plaques"],["Comté",100,"g"],["Crème",20,"cl"],["Épinards",200,"g"]],"steps":["Préchauffer le four à 180 °C. Faire tomber les épinards à la poêle et les égoutter.","Dans un plat, déposer une fine couche de crème puis alterner les plaques de ravioles et les épinards.","Verser le reste de crème et répartir le Comté râpé.","Poivrer et enfourner 15 à 20 minutes.","Laisser reposer 5 minutes avant de servir."],"tip":"Manipuler les plaques de ravioles délicatement pour les garder entières."},"Hachis parmentier au cantal":{"items":[["Bœuf haché",400,"g"],["Pommes de terre",900,"g"],["Cantal",120,"g"],["Lait",15,"cl"],["Beurre",30,"g"],["Oignon",1,"pièce"]],"steps":["Préchauffer le four à 190 °C. Éplucher et cuire les pommes de terre 20 minutes dans l'eau bouillante salée.","Écraser en purée avec le lait chaud et le beurre.","Faire revenir l'oignon émincé, ajouter le bœuf haché et cuire complètement. Assaisonner.","Étaler la viande dans un plat, couvrir de purée et parsemer de Cantal râpé.","Enfourner 15 à 20 minutes jusqu'à ce que le dessus soit doré."],"tip":"Le Cantal peut être remplacé par du Salers ou un fromage à pâte pressée cuite."},"Velouté de panais et tartines au bleu":{"items":[["Panais",500,"g"],["Pommes de terre",200,"g"],["Bouillon de légumes",80,"cl"],["Crème",10,"cl"],["Pain",4,"tranches"],["Bleu",100,"g"]],"steps":["Éplucher les panais et les pommes de terre. Les couper en morceaux.","Mettre les légumes dans une casserole, couvrir avec le bouillon et cuire 20 à 25 minutes.","Mixer finement, ajouter la crème et rectifier l'assaisonnement.","Garnir les tranches de pain de bleu émietté et les passer sous le gril jusqu'à ce que le fromage fonde.","Servir le velouté chaud avec les tartines."],"tip":"Ajouter le bouillon progressivement pour maîtriser la consistance."},"Galettes de sarrasin jambon-comté":{"items":[["Farine de sarrasin",250,"g"],["Œufs",1,"pièce"],["Lait",25,"cl"],["Jambon",4,"tranches"],["Comté",120,"g"]],"steps":["Mélanger la farine de sarrasin, l'œuf, le lait et 25 cl d'eau. Fouetter jusqu'à obtenir une pâte fluide et laisser reposer 20 minutes.","Chauffer une poêle ou une crêpière légèrement graissée.","Verser une louche de pâte et étaler finement. Cuire jusqu'à ce que les bords se décollent.","Retourner, garnir de jambon et de Comté râpé. Replier les bords lorsque le fromage commence à fondre.","Servir immédiatement. Répéter pour les autres galettes."],"tip":"La pâte peut être préparée quelques heures à l'avance et conservée au réfrigérateur."},"Gratin de gnocchis à la mozzarella":{"items":[["Gnocchis",600,"g"],["Mozzarella",200,"g"],["Tomates concassées",400,"g"],["Crème",10,"cl"],["Basilic",1,"petit bouquet"]],"steps":["Préchauffer le four à 190 °C. Faire chauffer les tomates concassées avec la crème et le basilic ciselé.","Cuire les gnocchis selon les indications du paquet, puis les égoutter.","Mélanger les gnocchis avec la sauce tomate et verser dans un plat.","Répartir la mozzarella déchirée en morceaux sur le dessus.","Enfourner 12 à 15 minutes jusqu'à ce que le fromage soit fondu et légèrement doré."],"tip":"Ajouter des épinards pour intégrer un légume supplémentaire."},"Chou-fleur rôti sauce cheddar":{"items":[["Chou-fleur",1,"pièce"],["Cheddar",150,"g"],["Lait",30,"cl"],["Farine",20,"g"],["Beurre",20,"g"]],"steps":["Préchauffer le four à 200 °C. Détailler le chou-fleur en bouquets et les mélanger avec un filet d'huile.","Étaler sur une plaque et rôtir 20 à 25 minutes en retournant à mi-cuisson.","Faire fondre le beurre, ajouter la farine puis verser le lait progressivement en fouettant.","Ajouter le Cheddar râpé et mélanger à feu doux jusqu'à obtention d'une sauce lisse.","Napper le chou-fleur rôti et remettre au four 5 minutes."],"tip":"La sauce doit rester nappante ; ajouter un peu de lait si nécessaire."},"Risotto d'hiver au parmesan et courge":{"items":[["Riz arborio",300,"g"],["Courge",400,"g"],["Parmesan",80,"g"],["Bouillon de légumes",1,"litre"],["Oignon",1,"pièce"],["Beurre",30,"g"]],"steps":["Couper la courge en petits dés et émincer l'oignon. Maintenir le bouillon chaud dans une casserole.","Faire revenir l'oignon dans la moitié du beurre. Ajouter la courge et cuire 5 minutes.","Ajouter le riz et le nacrer 2 minutes en remuant.","Verser le bouillon chaud louche après louche, en attendant l'absorption entre chaque ajout. Cuire environ 18 minutes.","Hors du feu, incorporer le reste du beurre et le Parmesan. Couvrir 2 minutes puis servir."],"tip":"Le risotto doit rester souple et crémeux, pas compact."},"Mijoté de haricots blancs au fromage fumé":{"items":[["Haricots blancs",500,"g égouttés"],["Tomme fumée",150,"g"],["Carottes",2,"pièces"],["Poireaux",1,"pièce"],["Oignon",1,"pièce"],["Bouillon de légumes",50,"cl"]],"steps":["Égoutter et rincer les haricots blancs. Éplucher les carottes et émincer les légumes.","Faire revenir l'oignon, les carottes et le poireau dans une cocotte pendant 5 minutes.","Ajouter le bouillon et laisser mijoter 15 minutes jusqu'à ce que les légumes soient tendres.","Ajouter les haricots et poursuivre 5 minutes à feu doux.","Hors du feu, incorporer la Tomme fumée en petits dés et mélanger jusqu'à ce qu'elle commence à fondre."],"tip":"Choisir une tomme fumée douce pour ne pas dominer les légumes."},"Gratin de pommes de terre au Morbier":{"items":[["Pommes de terre",900,"g"],["Morbier",200,"g"],["Crème",15,"cl"],["Lait",15,"cl"],["Ail",1,"gousse"]],"steps":["Préchauffer le four à 180 °C. Éplucher les pommes de terre et les couper en rondelles fines.","Frotter un plat avec l'ail. Disposer les pommes de terre en couches régulières.","Mélanger la crème et le lait, poivrer puis verser sur les pommes de terre.","Couper le Morbier en tranches et répartir sur le dessus.","Cuire 45 à 50 minutes jusqu'à ce que les pommes de terre soient fondantes et le dessus gratiné."],"tip":"Laisser reposer quelques minutes avant de servir."},"Pizza blanche aux quatre fromages":{"items":[["Pâte à pizza",1,"pièce"],["Mozzarella",100,"g"],["Comté",80,"g"],["Bleu",60,"g"],["Chèvre",60,"g"],["Crème",8,"cl"]],"steps":["Préchauffer le four au maximum conseillé pour la pâte, idéalement 230 °C.","Étaler la pâte sur une plaque. Répartir une fine couche de crème en laissant un bord libre.","Ajouter la mozzarella, le Comté, le bleu et le chèvre en morceaux.","Poivrer et enfourner 10 à 15 minutes selon l'épaisseur de la pâte.","Sortir lorsque le bord est doré et les fromages fondus. Laisser reposer 2 minutes avant de couper."],"tip":"Accompagner d'une salade verte pour apporter de la fraîcheur."},"Pâtes au chèvre, épinards et noisettes":{"items":[["Pâtes",320,"g"],["Chèvre frais",150,"g"],["Épinards",250,"g"],["Noisettes",40,"g"],["Crème",10,"cl"]],"steps":["Cuire les pâtes dans une grande casserole d'eau bouillante salée. Réserver une petite louche d'eau de cuisson.","Faire tomber les épinards dans une poêle. Ajouter la crème et le chèvre frais.","Mélanger à feu doux jusqu'à obtenir une sauce homogène. Détendre avec un peu d'eau de cuisson si besoin.","Ajouter les pâtes égouttées et mélanger pour bien les enrober.","Servir avec les noisettes concassées et légèrement torréfiées."],"tip":"Torréfier les noisettes à sec quelques minutes pour renforcer leur arôme."},"Cordon bleu maison au comté":{"items":[["Escalopes de poulet",4,"pièces"],["Comté",120,"g"],["Jambon",4,"tranches"],["Œufs",2,"pièces"],["Chapelure",100,"g"],["Pommes de terre",600,"g"]],"steps":["Aplatir les escalopes entre deux feuilles de papier cuisson pour obtenir une épaisseur régulière.","Déposer une tranche de jambon et du Comté sur chaque escalope. Replier et maintenir avec un cure-dent si nécessaire.","Passer successivement dans la farine, l'œuf battu puis la chapelure.","Dorer à la poêle dans un peu d'huile puis terminer au four à 180 °C pendant 10 à 15 minutes. Vérifier la cuisson à cœur du poulet.","Servir avec les pommes de terre vapeur ou rôties."],"tip":"Bien enfermer le fromage dans la viande pour limiter les fuites à la cuisson."},"Tartines chaudes au Munster et pommes":{"items":[["Pain de campagne",4,"tranches"],["Munster",160,"g"],["Pommes",2,"pièces"],["Oignon",1,"pièce"],["Miel",1,"c. à soupe"]],"steps":["Préchauffer le four en position gril. Émincer l'oignon et le faire fondre doucement à la poêle.","Laver les pommes et les couper en fines lamelles.","Déposer les tranches de pain sur une plaque. Répartir l'oignon puis les lamelles de pomme.","Ajouter le Munster en tranches et un léger filet de miel.","Passer sous le gril 3 à 5 minutes, en surveillant, jusqu'à ce que le fromage soit fondu."],"tip":"Utiliser des pommes acidulées pour équilibrer le Munster."},"Gratin de légumes racines au parmesan":{"items":[["Carottes",300,"g"],["Panais",300,"g"],["Pommes de terre",400,"g"],["Crème",20,"cl"],["Parmesan",70,"g"],["Ail",1,"gousse"]],"steps":["Préchauffer le four à 180 °C. Éplucher les légumes racines et les couper en rondelles fines.","Frotter un plat avec l'ail puis disposer les légumes en couches alternées.","Verser la crème assaisonnée de poivre et de muscade.","Parsemer de Parmesan râpé.","Cuire 40 à 45 minutes. Vérifier la tendreté des légumes avec la pointe d'un couteau."],"tip":"Couper les légumes à épaisseur régulière pour une cuisson homogène."}});
+
+// Complète automatiquement les fiches des autres plats avec des quantités de référence pour 4 personnes.
+const ingredientDefaults = {
+"Poulet":[600,"g"],"Cuisses de poulet":[4,"pièces"],"Bœuf haché":[400,"g"],"Volaille hachée":[400,"g"],"Porc":[500,"g"],"Chair à saucisse":[400,"g"],"Saucisses":[4,"pièces"],"Lardons":[150,"g"],"Jambon":[160,"g"],
+"Poisson blanc":[600,"g"],"Thon":[2,"boîtes de 140 g"],"Œufs":[4,"pièces"],"Riz":[250,"g"],"Semoule":[250,"g"],"Boulgour":[250,"g"],"Pâtes":[320,"g"],"Spaghettis":[320,"g"],"Coquillettes":[320,"g"],"Feuilles de lasagnes":[9,"feuilles"],"Pâte brisée":[1,"rouleau"],"Pâte à pizza":[1,"pâte"],
+"Pommes de terre":[800,"g"],"Carottes":[400,"g"],"Courgettes":[400,"g"],"Aubergines":[2,"pièces"],"Poivrons":[2,"pièces"],"Tomates":[4,"pièces"],"Tomates concassées":[400,"g"],"Oignons":[2,"pièces"],"Oignon":[1,"pièce"],"Poireaux":[2,"pièces"],"Chou-fleur":[1,"petit"],"Champignons":[250,"g"],"Épinards":[300,"g"],"Haricots verts":[400,"g"],"Salade":[1,"pièce"],"Crudités":[300,"g"],"Légumes de saison":[500,"g"],"Légumes":[500,"g"],"Légumes mélangés":[400,"g"],"Navets":[2,"pièces"],
+"Haricots rouges":[400,"g égouttés"],"Haricots blancs":[400,"g égouttés"],"Pois chiches":[400,"g égouttés"],"Lentilles vertes":[180,"g"],"Lentilles corail":[180,"g"],"Pois cassés":[200,"g"],"Maïs":[150,"g"],"Lait de coco":[20,"cl"],"Crème":[20,"cl"],"Lait":[25,"cl"],"Fromage râpé":[100,"g"],"Fromage":[120,"g"],"Fromage blanc":[200,"g"],"Béchamel":[30,"cl"],"Pains burger":[4,"pièces"],"Pain burger":[4,"pièces"],"Pain":[8,"tranches"],"Pain de mie":[8,"tranches"],"Tortillas":[4,"pièces"],"Chapelure":[60,"g"],"Farine":[100,"g"],"Beurre":[30,"g"],"Citron":[1,"pièce"],"Ail":[2,"gousses"],"Épices":[1,"c. à café"],"Curry":[2,"c. à café"],"Oignons":[2,"pièces"]
+};
+function normalizeIngredient(name){
+ return String(name??"").toLocaleLowerCase("fr-FR").normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[’']/g,"'").replace(/œ/g,"oe").replace(/\s+/g," ").trim();
+}
+const normalizedIngredientDefaults=Object.fromEntries(Object.entries(ingredientDefaults).map(([k,v])=>[normalizeIngredient(k),v]));
+function defaultQty(name){return normalizedIngredientDefaults[normalizeIngredient(name)]||null;}
+function makeSteps(title, ingredients){
+ const t=title.toLowerCase();
+ if(t.includes("soupe")) return ["Éplucher et laver les légumes. Les couper en morceaux de taille régulière.","Faire revenir l’oignon dans un peu d’huile pendant 3 à 4 minutes.","Ajouter les légumes et couvrir d’eau ou de bouillon à hauteur. Porter à ébullition.","Cuire à petits frémissements 25 à 35 minutes, jusqu’à ce que les légumes soient tendres.","Mixer selon la texture souhaitée, goûter et rectifier l’assaisonnement. Servir avec le pain ou les tartines prévus."];
+ if(t.includes("tarte")||t.includes("quiche")||t.includes("pizza")) return ["Préchauffer le four à 180 °C (200 °C pour une pizza). Préparer une plaque ou un moule.","Laver et tailler les légumes. Les faire revenir si nécessaire pour retirer leur eau.","Déposer la pâte dans le moule ou sur la plaque. Répartir la garniture régulièrement.","Ajouter l’appareil ou le fromage prévu. Assaisonner.","Cuire 30 à 40 minutes pour une tarte ou une quiche, jusqu’à ce que la pâte soit cuite et le dessus doré. Pour la pizza, cuire environ 12 à 18 minutes."];
+ if(t.includes("gratin")||t.includes("parmentier")||t.includes("brandade")) return ["Préchauffer le four à 180–190 °C.","Éplucher et tailler les légumes. Cuire les pommes de terre ou les légumes à l’eau bouillante salée jusqu’à ce qu’ils soient tendres.","Préparer la garniture dans une poêle ou une casserole et l’assaisonner.","Disposer la préparation dans un plat. Ajouter la purée, la sauce ou le fromage selon la recette.","Enfourner 15 à 25 minutes, jusqu’à ce que le plat soit chaud à cœur et le dessus doré."];
+ if(t.includes("salade")||t.includes("bowl")) return ["Laver soigneusement les légumes et les herbes. Égoutter et tailler en morceaux adaptés.","Cuire les ingrédients qui le nécessitent (riz, pommes de terre, œufs) puis les refroidir rapidement.","Égoutter les conserves et préparer les autres garnitures.","Répartir les éléments dans les assiettes ou les bols.","Préparer l’assaisonnement, napper juste avant de servir et vérifier l’assaisonnement."];
+ if(t.includes("poisson")||t.includes("colin")||t.includes("thon")) return ["Préparer les légumes et les accompagnements. Préchauffer le four à 180 °C si une cuisson au four est prévue.","Cuire le riz, la semoule ou les pommes de terre selon les indications de l’accompagnement.","Préparer le poisson : vérifier l’absence d’arêtes, assaisonner et ajouter citron ou aromates.","Cuire le poisson à la poêle ou au four selon son épaisseur, généralement 10 à 18 minutes. Il doit être opaque et se détacher facilement.","Servir immédiatement avec l’accompagnement et les légumes."];
+ if(t.includes("poulet")||t.includes("porc")||t.includes("saucisse")||t.includes("boulette")||t.includes("viande")||t.includes("tajine")||t.includes("couscous")||t.includes("basquaise")) return ["Éplucher et laver les légumes. Les tailler en morceaux réguliers et émincer l’oignon.","Faire chauffer un peu d’huile dans une sauteuse. Faire colorer la viande sur toutes ses faces, en plusieurs fois si nécessaire.","Ajouter les légumes et les aromates. Faire revenir quelques minutes.","Ajouter un peu d’eau ou de tomate selon la recette. Couvrir et laisser mijoter 20 à 35 minutes, jusqu’à cuisson complète de la viande et tendreté des légumes.","Préparer le riz, la semoule ou l’accompagnement indiqué. Goûter, rectifier l’assaisonnement et servir chaud."];
+ if(t.includes("omelette")||t.includes("tortilla")||t.includes("œuf")||t.includes("oeuf")||t.includes("galette")||t.includes("croquette")) return ["Laver, éplucher et tailler les légumes. Cuire au préalable les pommes de terre ou les légumes les plus fermes.","Battre les œufs dans un saladier. Assaisonner et incorporer les éléments de garniture.","Faire chauffer une poêle avec un peu de matière grasse.","Verser la préparation et cuire à feu moyen-doux jusqu’à ce que la base soit prise. Retourner si nécessaire ou terminer quelques minutes à couvert.","Servir chaud avec la salade ou l’accompagnement prévu."];
+ if(t.includes("pâtes")||t.includes("spaghetti")||t.includes("lasagne")) return ["Porter à ébullition une grande casserole d’eau salée. Préparer la garniture pendant la chauffe.","Émincer les légumes et les faire revenir dans une sauteuse avec un peu d’huile.","Ajouter la sauce ou les ingrédients de garniture. Laisser mijoter 10 à 15 minutes et assaisonner.","Cuire les pâtes selon le temps indiqué sur le paquet. Pour des lasagnes, monter les couches dans un plat avec la sauce et cuire au four à 180 °C environ 35 à 40 minutes.","Égoutter si nécessaire, mélanger avec la sauce et servir aussitôt."];
+ return ["Préparer les ingrédients : laver, éplucher et tailler les légumes. Égoutter les conserves si nécessaire.","Faire cuire séparément les ingrédients qui demandent le plus de temps (céréales, légumineuses ou pommes de terre), selon les indications du paquet.","Faire revenir l’oignon et les légumes dans une sauteuse avec un peu d’huile.","Ajouter les autres ingrédients, les épices et un peu de liquide si nécessaire. Laisser cuire à feu doux jusqu’à ce que tous les éléments soient tendres et bien chauds.","Goûter, rectifier l’assaisonnement et servir avec l’accompagnement prévu."];
+}
+recipes.forEach(r=>{
+ if(recipeCards[r[0]]) return;
+ const items=r[4].map(name=>{const q=defaultQty(name);return [name,q?q[0]:null,q?q[1]:"à préciser"];});
+ recipeCards[r[0]]={items,steps:makeSteps(r[0],r[4]),tip:"Adapter l’assaisonnement en fin de cuisson. Pour limiter le gaspillage, conserver rapidement les restes au réfrigérateur et les consommer dans les 48 heures."};
+});
+
+function openRecipe(i){
+ const r=recipes[i], data=recipeCards[r[0]], factor=state.people/4;
+ const detail=document.getElementById("recipe-detail");
+ const items=data?data.items.map(x=>`<li>${typeof x[1]==="number"?`${(x[1]*factor).toLocaleString("fr-FR",{maximumFractionDigits:1})} ${x[2]}`:"Quantité à préciser"} — ${x[0]}</li>`).join(""):r[4].map(x=>`<li>${x} — quantité à préciser</li>`).join("");
+ const steps=data?data.steps.map((x,j)=>`<li style="margin-bottom:8px">${x}</li>`).join(""):`<li>Préparer et laver les ingrédients. Éplucher et tailler les légumes si nécessaire.</li><li>Faire cuire les ingrédients nécessitant une cuisson longue en premier.</li><li>Assembler les éléments de la recette, assaisonner et poursuivre la cuisson jusqu’à ce que les aliments soient cuits à cœur.</li><li>Goûter, rectifier l’assaisonnement et servir chaud.</li>`;
+ detail.classList.remove("hidden");
+ detail.innerHTML=`<div class="row between"><h3>${r[0]}</h3><button class="secondary" onclick="document.getElementById('recipe-detail').classList.add('hidden')">Fermer</button></div><div class="pill">${r[1]} • ${r[2]} min • estimation ${money(scaled(r))}</div><div class="row between" style="margin-top:12px"><b>Nombre de personnes</b><div class="row"><button class="secondary" onclick="changePeople(-1);openRecipe(${i})">−</button><b id="detail-people" style="padding:0 10px">${state.people}</b><button class="secondary" onclick="changePeople(1);openRecipe(${i})">+</button></div></div><h3 style="margin-top:16px">Ingrédients pour ${state.people} personnes</h3><ul>${items}</ul><h3>Préparation</h3><ol>${steps}</ol>${data?`<div class="card" style="background:#f4eadc"><b>Astuce anti-gaspillage</b><p>${data.tip}</p></div>`:'<p class="muted">Cette recette est actuellement une idée de plat : les quantités détaillées et les étapes complètes restent à renseigner. Les quantités exactes ne sont donc pas encore calculées pour cette fiche.</p>'}`;
+ detail.scrollIntoView({behavior:"smooth",block:"start"});
+}
+
+function setRecipeTab(tab){recipeTab=tab;document.getElementById("tab-dishes").className=tab==="dishes"?"":"secondary";document.getElementById("tab-desserts").className=tab==="desserts"?"":"secondary";document.getElementById("recipe-detail").classList.add("hidden");renderRecipes();}
+function renderRecipes(){
+ let q=(document.getElementById("recipe-search")?.value||"").toLowerCase();
+ if(recipeTab==="dishes"){
+  document.getElementById("recipe-list").innerHTML=recipes.map((r,i)=>({r,i})).filter(x=>x.r[0].toLowerCase().includes(q)).map(({r,i})=>`<div class="card" onclick="openRecipe(${i})" style="cursor:pointer"><div class="recipe-title">${r[0]}</div><div class="pill">${r[1]} • ${r[2]} min • env. ${money(scaled(r))} pour ${state.people} personnes</div><div class="muted">Voir la fiche recette</div></div>`).join("");
+ }else{
+  document.getElementById("recipe-list").innerHTML=desserts.map((d,i)=>({d,i})).filter(x=>x.d.name.toLowerCase().includes(q)).map(({d,i})=>`<div class="card" onclick="openDessert(${i})" style="cursor:pointer"><div class="recipe-title">${d.name}</div><div class="pill">Dessert • ${d.time} min • env. ${money(d.cost*state.people/4)} pour ${state.people} personnes</div><div class="muted">Voir la fiche dessert</div></div>`).join("");
+ }
+}
+function dessertSteps(name){
+ let n=name.toLowerCase();
+ if(/crêpe|pancake|gaufre|beignet/.test(n))return ["Mélanger la farine et le sucre. Ajouter les œufs puis le lait progressivement en fouettant.","Incorporer le beurre fondu si prévu. Obtenir une pâte lisse et laisser reposer 20 minutes si possible.","Chauffer une poêle ou un gaufrier légèrement graissé.","Cuire par petites portions, retourner lorsque la première face est dorée et terminer la cuisson.","Servir chaud avec sucre, fruits ou confiture."];
+ if(/tarte|chausson|palmier|feuilletée/.test(n))return ["Préchauffer le four à 180 °C.","Préparer les fruits et foncer le moule ou détailler la pâte selon la recette.","Répartir la garniture régulièrement et ajouter le sucre ou l’appareil prévu.","Cuire 25 à 40 minutes selon le format, jusqu’à coloration dorée et cuisson complète de la pâte.","Laisser tiédir avant de servir."];
+ if(/mousse|tiramisu|charlotte|bavarois|panna cotta|verrine/.test(n))return ["Préparer les fruits ou les éléments aromatiques.","Réaliser la base en mélangeant les ingrédients prévus. Faire fondre le chocolat ou dissoudre la gélatine si nécessaire.","Incorporer délicatement la crème montée ou les blancs montés lorsque la recette le demande.","Répartir en verrines ou dans un moule.","Réserver au réfrigérateur au moins 2 heures. Maintenir au froid jusqu’au service."];
+ if(/compote|fruits|pomme|poire|banane|ananas|pêche|abricot|prune|granité|sorbet|glace/.test(n))return ["Laver, éplucher si nécessaire et couper les fruits.","Pour les fruits cuits, placer en casserole avec un fond d’eau et le sucre ou les aromates. Cuire doucement jusqu’à tendreté.","Pour une préparation froide, mixer les fruits avec les ingrédients prévus et ajuster sucre et citron.","Refroidir rapidement et réserver au réfrigérateur. Pour une glace, placer au congélateur et remuer régulièrement si nécessaire.","Dresser en coupelles et servir frais."];
+ if(/crème|flan|œufs au lait|île flottante/.test(n))return ["Chauffer le lait ou la crème avec la vanille ou l’arôme choisi.","Mélanger les œufs ou jaunes avec le sucre sans faire mousser excessivement.","Verser progressivement le liquide chaud sur le mélange en remuant.","Verser en ramequins et cuire doucement au bain-marie ou à la casserole selon la recette, jusqu’à la texture souhaitée.","Refroidir puis réserver au réfrigérateur."];
+ if(/riz|semoule|pudding/.test(n))return ["Porter le lait à frémissement avec la vanille.","Verser le riz ou la semoule en pluie et cuire à feu doux en remuant régulièrement.","Ajouter le sucre en fin de cuisson et vérifier que la texture reste souple.","Verser dans un plat ou des ramequins. Ajouter caramel ou fruits si prévu.","Laisser tiédir puis refroidir au réfrigérateur."];
+ return ["Préchauffer le four à 170–180 °C.","Peser les ingrédients. Mélanger les ingrédients secs dans un saladier.","Incorporer les œufs puis le beurre, le lait ou les autres ingrédients liquides. Mélanger sans trop travailler la pâte.","Verser dans un moule beurré ou chemisé. Cuire 20 à 40 minutes selon le format et vérifier la cuisson.","Laisser tiédir avant de démouler puis refroidir sur grille."];
+}
+function openDessert(i){
+ const d=desserts[i],factor=state.people/4;
+ const items=d.items.map(x=>{let v=dessertQuantity(x);return `<li>${v?`${(v[0]*factor).toLocaleString("fr-FR",{maximumFractionDigits:1})} ${v[1]}`:"Quantité à préciser"} — ${x}</li>`}).join("");
+ const steps=dessertSteps(d.name).map(x=>`<li style="margin-bottom:8px">${x}</li>`).join("");
+ const detail=document.getElementById("recipe-detail");detail.classList.remove("hidden");
+ detail.innerHTML=`<div class="row between"><h3>${d.name}</h3><button class="secondary" onclick="document.getElementById('recipe-detail').classList.add('hidden')">Fermer</button></div><div class="pill">Dessert • ${d.time} min • estimation ${money(d.cost*factor)}</div><h3>Ingrédients pour ${state.people} personnes</h3><ul>${items}</ul><h3>Préparation</h3><ol>${steps}</ol><p class="muted">Fiche de base indicative : vérifier les proportions, le temps de cuisson et le repos selon les produits et le matériel.</p>`;
+ detail.scrollIntoView({behavior:"smooth",block:"start"});
+}
+function renderCourses(){
+ if(!state.menu.length){document.getElementById("course-list").innerHTML='<p class="muted">Génère un menu pour préparer ta liste.</p>';return;}
+ const factor=state.people/4, groups={};
+ const norm=s=>{let v=String(s).trim().toLocaleLowerCase("fr-FR").normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[’']/g,"'").replace(/\s+/g," ");const aliases={"oignons":"oignon","oeufs":"oeuf","pommes":"pomme","poires":"poire","carottes":"carotte","poireaux":"poireau","champignons":"champignon","courgettes":"courgette","endives":"endive","lentilles":"lentille","tomates":"tomate","bananes":"banane","citrons":"citron","fraises":"fraise","abricots":"abricot","pruneaux":"pruneau","noix":"noix"};return aliases[v]||v;};
+ function add(name,qty,unit,source){
+  let canonicalUnit=String(unit||"à préciser").toLocaleLowerCase("fr-FR").replace(/pièces/g,"pièce").replace(/tranches/g,"tranche");
+  let key=norm(name)+"|"+canonicalUnit;
+  if(!groups[key])groups[key]={name,qty:0,unit:canonicalUnit,sources:[],unknown:false};
+  if(qty===null||qty===undefined){groups[key].unknown=true;}
+  else groups[key].qty+=qty;
+  if(source&&!groups[key].sources.includes(source))groups[key].sources.push(source);
+ }
+ state.menu.forEach((m,i)=>{
+  const r=recipes[m.idx]||recipes[0], data=recipeCards[r[0]];
+  if(data&&data.items){
+   data.items.forEach(x=>add(x[0],typeof x[1]==="number"?x[1]*factor:null,x[2],r[0]));
+  }else{
+   r[4].forEach(x=>add(x,null,"à préciser",r[0]));
+  }
+  const d=desserts[m.dessertIdx]||desserts[(i*7)%desserts.length];
+  d.items.forEach(name=>{const q=dessertQuantity(name);add(name,q?q[0]*factor:null,q?q[1]:"à préciser",d.name);});
+ });
+ const list=Object.values(groups).sort((a,b)=>a.name.localeCompare(b.name,"fr"));
+ const fmt=(g)=>g.unknown?(g.qty?`${g.qty.toLocaleString("fr-FR",{maximumFractionDigits:1})} ${g.unit} + quantité à préciser`:"Quantité à préciser"):`${g.qty.toLocaleString("fr-FR",{maximumFractionDigits:1})} ${g.unit}`;
+ document.getElementById("course-list").innerHTML=
+  `<div class="card"><strong>Liste regroupée pour ${state.people} personne(s)</strong><p class="muted">Les ingrédients des 14 plats et des 14 desserts sont rassemblés. Les quantités renseignées sont additionnées. Toute quantité inconnue est signalée : aucune quantité fictive n’est ajoutée.</p></div>`+
+  list.map(g=>{const checked=state.checks.includes(g.name);const safe=g.name.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/'/g,"&#39;");
+   return `<label class="check"><input type="checkbox" ${checked?"checked":""} onchange="toggleCheck('${safe.replace(/&#39;/g,"\\'")}',this.checked)"><span><strong>${safe}</strong><div class="muted">${fmt(g)}</div><div class="muted" style="font-size:11px">${g.sources.length} recette(s) concernée(s)</div></span></label>`;
+  }).join("")+
+  `<p class="muted" style="margin-top:12px">Attention : certaines fiches de recettes ne donnent pas encore de quantités précises. Ces ingrédients apparaissent dans la liste avec la mention « quantité à préciser ».</p>`;
+}
+
+function setCourseTab(tab){
+ const check=document.getElementById("course-tab-check"),pdf=document.getElementById("course-tab-pdf");
+ if(!check||!pdf)return;
+ check.classList.toggle("active",tab==="check");
+ pdf.classList.toggle("active",tab==="pdf");
+ check.setAttribute("aria-selected",String(tab==="check"));
+ pdf.setAttribute("aria-selected",String(tab==="pdf"));
+ const note=document.getElementById("course-pdf-note");
+ if(note)note.classList.toggle("hidden",tab!=="pdf");
+}
+function downloadShoppingPDF(){
+ const root=document.getElementById("course-list");
+ if(!root||!root.querySelector(".check")){
+  alert("Génère d'abord un menu pour préparer la liste de courses.");
+  return;
+ }
+ const rows=[...root.querySelectorAll("label.check")].map(label=>{
+  const name=label.querySelector("strong")?.textContent?.trim()||"Produit";
+  const details=[...label.querySelectorAll(".muted")].map(x=>x.textContent.trim()).filter(Boolean);
+  return {name,quantity:details[0]||"",recipes:details[1]||""};
+ });
+ const title="MiamBudget – Liste de courses";
+ const date=new Date().toLocaleDateString("fr-FR");
+ const people=state.people||4;
+ const htmlRows=rows.map((r,i)=>`<article class="item"><span class="box"></span><div class="product"><strong>${escapeHTML(r.name)}</strong><span>${escapeHTML(r.quantity)}</span></div></article>`).join("");
+ const doc=`<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${title}</title><style>
+ *{box-sizing:border-box}body{font-family:Arial,Helvetica,sans-serif;color:#202820;margin:0;padding:22px;background:#fff}
+ header{border-bottom:2px solid #536e54;padding-bottom:12px;margin-bottom:16px}
+ h1{font-size:24px;margin:0 0 6px;color:#294a30}p{margin:4px 0;color:#586258;font-size:13px}
+ .summary{font-size:14px;font-weight:700;margin-top:8px;color:#334b35}
+ .item{display:flex;align-items:center;gap:12px;padding:11px 5px;border-bottom:1px solid #e1e6e1;break-inside:avoid;min-height:54px}
+ .box{width:23px;height:23px;border:2px solid #667766;border-radius:4px;flex:0 0 23px}
+ .product{display:flex;flex-direction:column;gap:4px;min-width:0}
+ .product strong{font-size:16px;line-height:1.2}
+ .product span{font-size:13px;color:#586258;line-height:1.25}
+ footer{margin-top:18px;padding-top:10px;border-top:1px solid #dce2dc;font-size:11px;color:#6b756b}
+ .print-actions{position:sticky;top:0;background:#fff;padding:0 0 12px;display:flex;gap:8px}
+ button{border:0;border-radius:8px;background:#315b38;color:white;padding:12px 16px;font-weight:700;font-size:15px}
+ @media print{body{padding:10mm}.print-actions{display:none}.item{padding:9px 3px;min-height:48px}h1{font-size:21px}}
+ </style></head><body><div class="print-actions"><button onclick="window.print()">Imprimer / Enregistrer en PDF</button></div><header><h1>🛒 Liste de courses</h1><p>${date} · MiamBudget</p><div class="summary">Pour ${people} personne(s) · ${rows.length} produits</div><p>Liste issue des menus sélectionnés. Coche les cases au fur et à mesure des achats.</p></header><main>${htmlRows}</main><footer>Les quantités indiquées comme « à préciser » doivent être vérifiées sur la fiche recette. MiamBudget – Liste personnelle de courses.</footer><script>window.addEventListener('load',()=>{setTimeout(()=>window.print(),350)});<\/script></body></html>`;
+ const win=window.open("","_blank");
+ if(!win){alert("La fenêtre PDF a été bloquée. Autorise les fenêtres pop-up pour MiamBudget puis réessaie.");return;}
+ win.document.open();win.document.write(doc);win.document.close();
+}
+
+function toggleCheck(x,on){state.checks=on?[...state.checks,x]:state.checks.filter(y=>y!==x);save();}
+function resetChecks(){state.checks=[];save();renderCourses();}
+function escapeHTML(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+function addExpense(){let n=document.getElementById("expense-name").value.trim(),a=Number(document.getElementById("expense-amount").value);if(!n||!Number.isFinite(a)||a<=0)return;state.spent.push({id:Date.now()+"-"+Math.random().toString(16).slice(2),name:n,amount:a,date:localDateString()});save();document.getElementById("expense-name").value="";document.getElementById("expense-amount").value="";render();}
+function deleteExpense(i){if(!confirm("Supprimer cette dépense ?"))return;state.spent.splice(i,1);save();render();}
+function resetExpenses(){if(!confirm("Effacer toutes les dépenses enregistrées ? Cette action ne peut pas être annulée."))return;state.spent=[];save();render();}
+function saveSettings(){
+ const fromBudget=!document.getElementById("budget").classList.contains("hidden");
+ const pEl=document.getElementById(fromBudget?"people-input":"people-setting");
+ const ppEl=document.getElementById(fromBudget?"perperson-input":"perperson-setting");
+ const p=Number(pEl?.value),pp=Number(ppEl?.value);
+ if(!Number.isFinite(p)||p<1||p>15||!Number.isFinite(pp)||pp<0){alert("Vérifie le nombre de personnes (1 à 15) et le budget par personne (valeur positive ou nulle). ");return;}
+ state.people=Math.max(1,Math.min(15,p));
+ state.budgetPerPerson=pp;
+ state.budget=state.people*state.budgetPerPerson;
+ save();render();
+}
+function changePeople(delta){
+ state.people=Math.max(1,Math.min(15,Number(state.people||4)+delta));
+ state.budgetPerPerson=Number(state.budgetPerPerson ?? ((state.budget/state.people)||20));
+ state.budget=state.people*state.budgetPerPerson;
+ save();render();
+}
+function updateBudgetPreview(which){
+let people=Number(document.getElementById(which==="main"?"people-input":"people-setting").value||state.people);
+let pp=Number(document.getElementById(which==="main"?"perperson-input":"perperson-setting").value||state.budgetPerPerson||20);
+let el=document.getElementById(which==="main"?"budget-total-preview":"budget-setting-preview");
+if(el)el.textContent="Budget hebdomadaire total : "+money(people*pp);
+}
+function localDateString(date=new Date()){const y=date.getFullYear(),m=String(date.getMonth()+1).padStart(2,"0"),d=String(date.getDate()).padStart(2,"0");return `${y}-${m}-${d}`;}
+function currentWeekRange(date=new Date()){
+ const start=new Date(date.getFullYear(),date.getMonth(),date.getDate());
+ const day=(start.getDay()+6)%7;start.setDate(start.getDate()-day);
+ const end=new Date(start);end.setDate(start.getDate()+6);
+ return {start:localDateString(start),end:localDateString(end)};
+}
+function expenseIsThisWeek(x,range){const date=String(x.date||"");return date?date>=range.start&&date<=range.end:false;}
+function renderBudget(){const range=currentWeekRange();const weekExpenses=state.spent.filter(x=>expenseIsThisWeek(x,range));let spent=weekExpenses.reduce((s,x)=>s+Number(x.amount||0),0),left=state.budget-spent;document.getElementById("remaining").textContent=money(left);document.getElementById("week-period").textContent="Du "+range.start.split("-").reverse().join("/")+" au "+range.end.split("-").reverse().join("/");document.getElementById("budget-caption").textContent="sur "+money(state.budget)+" disponibles";document.getElementById("spent-caption").textContent=money(spent)+" dépensé cette semaine";document.getElementById("left-caption").textContent=money(left)+" restants";document.getElementById("budgetbar").style.width=Math.min(100,Math.max(0,spent/state.budget*100||0))+"%";document.querySelector(".hero .tag").textContent=state.people+" personnes";document.getElementById("home-people").textContent=state.people;document.getElementById("home-budget-person").textContent=money(state.budgetPerPerson??(state.budget/state.people))+" par personne • "+money(state.budget)+" par semaine";document.getElementById("perperson-input").value=state.budgetPerPerson??(state.budget/state.people);document.getElementById("people-input").value=state.people;
+document.getElementById("perperson-setting").value=state.budgetPerPerson??(state.budget/state.people);document.getElementById("people-setting").value=state.people;
+updateBudgetPreview("main");updateBudgetPreview("settings");document.getElementById("expense-list").innerHTML=state.spent.map((x,i)=>({x,i})).reverse().map(({x,i})=>`<div class="card row between"><div><b>${escapeHTML(x.name)}</b><div class="muted">${escapeHTML(x.date||"")}</div></div><div class="row" style="align-items:center;gap:8px"><b>${money(x.amount)}</b><button class="secondary" onclick="deleteExpense(${i})" aria-label="Supprimer la dépense">✕</button></div></div>`).join("")+(state.spent.length?'<button class="secondary" onclick="resetExpenses()">Remettre les dépenses à zéro</button>':'');}
+function render(){if(state.budgetPerPerson===undefined)state.budgetPerPerson=state.budget/Math.max(1,state.people);renderBudget();renderMenus();renderRecipes();renderCourses();}
+function backup(){
+ const payload={app:"MiamBudget",backupVersion:2,createdAt:new Date().toISOString(),data:state};
+ const blob=new Blob([JSON.stringify(payload,null,2)],{type:"application/json"}),url=URL.createObjectURL(blob),a=document.createElement("a");
+ a.href=url;a.download="MiamBudget-sauvegarde-"+localDateString()+".json";document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
+function restore(e){
+ const f=e.target.files&&e.target.files[0];if(!f)return;
+ const reader=new FileReader();
+ reader.onload=()=>{
+  try{
+   const raw=JSON.parse(reader.result);const source=raw&&raw.data&&raw.app==="MiamBudget"?raw.data:raw;
+   if(!source||typeof source!=="object"||Array.isArray(source))throw Error("format");
+   if(!Number.isFinite(Number(source.people))||Number(source.people)<1||Number(source.people)>15)throw Error("personnes");
+   if(!Array.isArray(source.spent)||!Array.isArray(source.menu)||!Array.isArray(source.checks))throw Error("tableaux");
+   const next={...DEFAULT_STATE,...source};
+   next.people=Math.max(1,Math.min(15,Number(next.people)));
+   next.budgetPerPerson=Number.isFinite(Number(next.budgetPerPerson))?Math.max(0,Number(next.budgetPerPerson)):Math.max(0,Number(next.budget)/next.people);
+   next.budget=next.people*next.budgetPerPerson;
+   next.spent=next.spent.map(x=>{if(!x||typeof x!=="object"||!Number.isFinite(Number(x.amount))||Number(x.amount)<0)throw Error("dépense");return {...x,name:String(x.name||"Dépense"),amount:Number(x.amount),date:String(x.date||"")};});
+   next.menu=next.menu.map(x=>{if(!x||typeof x!=="object")throw Error("menu");return {...x};});
+   next.checks=next.checks.filter(x=>typeof x==="string");
+   const previous=state;state=next;
+   if(!save()){state=previous;throw Error("stockage");}
+   render();alert("Sauvegarde restaurée avec succès.");
+  }catch(err){console.error("Restauration refusée",err);alert("Sauvegarde invalide ou impossible à enregistrer. Les données actuelles ont été conservées.");}
+ };
+ reader.onerror=()=>alert("Impossible de lire ce fichier de sauvegarde.");reader.readAsText(f);e.target.value="";
+}
+render();
+["people-input","perperson-input"].forEach(id=>document.getElementById(id).addEventListener("input",()=>updateBudgetPreview("main")));
+["people-setting","perperson-setting"].forEach(id=>document.getElementById(id).addEventListener("input",()=>updateBudgetPreview("settings")));
+</script>
+<script>if ("serviceWorker" in navigator) { window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js").catch(console.error)); }</script>
+</body></html,
+"Velouté de potimarron et tartines au chèvre":{"items": [["Potimarron", 900, "g"], ["Oignon", 1, "pièce"], ["Bouillon de légumes", 75, "cl"], ["Crème", 10, "cl"], ["Pain", 4, "tranches"], ["Chèvre frais", 120, "g"]], "steps": ["Éplucher et couper le potimarron et l’oignon.", "Faire revenir l’oignon dans un peu d’huile. Ajouter le potimarron et le bouillon.", "Cuire 20 à 25 minutes, mixer puis ajouter la crème.", "Faire griller le pain, tartiner de chèvre et servir avec le velouté."], "tip": "Privilégier les légumes de saison et conserver les restes rapidement au réfrigérateur."},
+"Tartiflette simplifiée aux lardons":{"items": [["Pommes de terre", 1000, "g"], ["Lardons", 200, "g"], ["Oignon", 1, "pièce"], ["Crème", 15, "cl"], ["Reblochon", 250, "g"]], "steps": ["Cuire les pommes de terre à l’eau, les égoutter et les couper en rondelles.", "Faire revenir les lardons et l’oignon émincé.", "Disposer pommes de terre, lardons et crème dans un plat.", "Ajouter le reblochon en tranches et gratiner 20 minutes à 190 °C."], "tip": "Privilégier les légumes de saison et conserver les restes rapidement au réfrigérateur."},
+"Gratin de chou-fleur au jambon":{"items": [["Chou-fleur", 800, "g"], ["Jambon", 4, "tranches"], ["Lait", 50, "cl"], ["Farine", 40, "g"], ["Beurre", 40, "g"], ["Fromage râpé", 100, "g"]], "steps": ["Détailler le chou-fleur en bouquets et le cuire 10 minutes à l’eau bouillante.", "Réaliser une béchamel avec le beurre, la farine et le lait.", "Ajouter le jambon en lanières et napper le chou-fleur.", "Parsemer de fromage et gratiner 15 à 20 minutes à 190 °C."], "tip": "Privilégier les légumes de saison et conserver les restes rapidement au réfrigérateur."},
+"Parmentier de canard et patate douce":{"items": [["Cuisses de canard confites", 2, "pièces"], ["Patates douces", 700, "g"], ["Pommes de terre", 400, "g"], ["Lait", 15, "cl"], ["Beurre", 40, "g"], ["Oignon", 1, "pièce"]], "steps": ["Cuire les patates douces et pommes de terre épluchées dans l’eau salée.", "Effilocher le canard et le réchauffer avec l’oignon émincé.", "Écraser les légumes avec le lait et le beurre.", "Déposer le canard dans un plat, couvrir de purée et faire gratiner 15 minutes."], "tip": "Privilégier les légumes de saison et conserver les restes rapidement au réfrigérateur."},
+"Soupe paysanne aux poireaux et pommes de terre":{"items": [["Poireaux", 400, "g"], ["Pommes de terre", 500, "g"], ["Carottes", 200, "g"], ["Oignon", 1, "pièce"], ["Bouillon de légumes", 100, "cl"]], "steps": ["Laver les poireaux et éplucher les autres légumes.", "Émincer et faire suer l’oignon avec un peu d’huile.", "Ajouter les légumes en morceaux et le bouillon.", "Cuire 25 minutes puis mixer ou servir avec les morceaux."], "tip": "Privilégier les légumes de saison et conserver les restes rapidement au réfrigérateur."},
+"Chou farci à la viande":{"items": [["Chou vert", 1, "pièce"], ["Bœuf haché", 400, "g"], ["Riz", 100, "g"], ["Oignon", 1, "pièce"], ["Œufs", 1, "pièce"], ["Tomates concassées", 200, "g"]], "steps": ["Blanchir les grandes feuilles de chou 5 minutes puis les égoutter.", "Mélanger le bœuf, le riz précuit, l’oignon haché et l’œuf.", "Garnir les feuilles et les replier en petits paquets.", "Déposer dans une cocotte avec les tomates et un peu d’eau. Couvrir et cuire 40 minutes."], "tip": "Privilégier les légumes de saison et conserver les restes rapidement au réfrigérateur."},
+"Lentilles vertes aux carottes et saucisses":{"items": [["Lentilles vertes", 250, "g"], ["Saucisses", 4, "pièces"], ["Carottes", 300, "g"], ["Oignon", 1, "pièce"], ["Bouquet garni", 1, "pièce"]], "steps": ["Rincer les lentilles. Éplucher et couper les carottes.", "Mettre lentilles, carottes, oignon et bouquet garni dans une casserole d’eau froide.", "Cuire environ 25 à 30 minutes selon les lentilles.", "Cuire les saucisses à part ou dans la casserole en fin de cuisson."], "tip": "Privilégier les légumes de saison et conserver les restes rapidement au réfrigérateur."},
+"Gratin de crozets aux poireaux":{"items": [["Crozets", 300, "g"], ["Poireaux", 300, "g"], ["Crème", 20, "cl"], ["Fromage râpé", 120, "g"], ["Oignon", 1, "pièce"]], "steps": ["Cuire les crozets dans l’eau bouillante selon le paquet.", "Émincer les poireaux et l’oignon puis les faire fondre à la poêle.", "Mélanger crozets, légumes et crème.", "Verser dans un plat, ajouter le fromage et gratiner 15 minutes."], "tip": "Privilégier les légumes de saison et conserver les restes rapidement au réfrigérateur."},
+"Boulettes de bœuf sauce tomate et polenta":{"items": [["Bœuf haché", 400, "g"], ["Œufs", 1, "pièce"], ["Chapelure", 40, "g"], ["Tomates concassées", 400, "g"], ["Polenta", 200, "g"], ["Oignon", 1, "pièce"]], "steps": ["Mélanger le bœuf, l’œuf et la chapelure. Former des boulettes.", "Faire dorer les boulettes dans une sauteuse.", "Ajouter l’oignon et les tomates. Laisser mijoter 15 minutes.", "Cuire la polenta selon les indications du paquet et servir avec les boulettes."], "tip": "Privilégier les légumes de saison et conserver les restes rapidement au réfrigérateur."},
+"Quiche poireaux et comté":{"items": [["Pâte brisée", 1, "rouleau"], ["Poireaux", 400, "g"], ["Œufs", 3, "pièces"], ["Crème", 20, "cl"], ["Lait", 10, "cl"], ["Comté", 100, "g"]], "steps": ["Préchauffer le four à 180 °C et foncer un moule avec la pâte.", "Laver, émincer et faire fondre les poireaux à la poêle.", "Battre les œufs avec la crème et le lait. Ajouter le comté râpé.", "Répartir les poireaux, verser l’appareil et cuire 30 à 35 minutes."], "tip": "Privilégier les légumes de saison et conserver les restes rapidement au réfrigérateur."},
+"Risotto aux champignons":{"items": [["Riz arborio", 300, "g"], ["Champignons", 300, "g"], ["Oignon", 1, "pièce"], ["Bouillon de légumes", 100, "cl"], ["Parmesan", 60, "g"], ["Beurre", 30, "g"]], "steps": ["Faire chauffer le bouillon. Émincer l’oignon et les champignons.", "Faire suer l’oignon dans le beurre, ajouter le riz et le nacrer.", "Verser le bouillon chaud progressivement en remuant jusqu’à absorption.", "Ajouter les champignons poêlés et le parmesan. Servir crémeux."], "tip": "Privilégier les légumes de saison et conserver les restes rapidement au réfrigérateur."},
+"Endives au jambon gratinées":{"items": [["Endives", 4, "pièces"], ["Jambon", 4, "tranches"], ["Lait", 50, "cl"], ["Farine", 40, "g"], ["Beurre", 40, "g"], ["Fromage râpé", 100, "g"]], "steps": ["Cuire les endives à la vapeur ou à l’eau jusqu’à tendreté, puis bien les égoutter.", "Réaliser une béchamel avec beurre, farine et lait.", "Enrouler chaque endive dans une tranche de jambon et placer dans un plat.", "Napper de béchamel, parsemer de fromage et gratiner 20 minutes à 190 °C."], "tip": "Privilégier les légumes de saison et conserver les restes rapidement au réfrigérateur."},
+"Gratin de ravioles aux épinards":{"items": [["Ravioles", 4, "plaques"], ["Épinards", 300, "g"], ["Crème", 20, "cl"], ["Fromage râpé", 80, "g"]], "steps": ["Préchauffer le four à 190 °C.", "Faire tomber les épinards à la poêle et les égoutter.", "Alterner ravioles et épinards dans un plat. Ajouter la crème.", "Parsemer de fromage et gratiner 15 minutes."], "tip": "Privilégier les légumes de saison et conserver les restes rapidement au réfrigérateur."},
+"Curry doux de courge et pois chiches":{"items": [["Courge", 700, "g"], ["Pois chiches", 400, "g"], ["Lait de coco", 20, "cl"], ["Oignon", 1, "pièce"], ["Curry", 2, "c. à café"], ["Riz", 250, "g"]], "steps": ["Éplucher la courge et la couper en dés. Émincer l’oignon.", "Faire revenir l’oignon avec le curry, ajouter la courge et les pois chiches égouttés.", "Verser le lait de coco et mijoter 20 minutes jusqu’à ce que la courge soit tendre.", "Cuire le riz et servir avec le curry."], "tip": "Privilégier les légumes de saison et conserver les restes rapidement au réfrigérateur."},
+"Gratin dauphinois traditionnel":{"items": [["Pommes de terre", 1000, "g"], ["Lait", 40, "cl"], ["Crème", 20, "cl"], ["Ail", 1, "gousse"], ["Beurre", 20, "g"], ["Muscade", 1, "pincée"]], "steps": ["Préchauffer le four à 160 °C. Éplucher et couper finement les pommes de terre.", "Frotter un plat avec l’ail puis le beurrer.", "Ranger les pommes de terre en couches. Assaisonner et ajouter la muscade.", "Verser lait et crème. Cuire environ 1 heure jusqu’à tendreté et coloration."], "tip": "Privilégier les légumes de saison et conserver les restes rapidement au réfrigérateur."},
+"Pâtes au bleu et aux noix":{"items": [["Pâtes", 350, "g"], ["Bleu", 120, "g"], ["Crème", 15, "cl"], ["Noix", 50, "g"]], "steps": ["Cuire les pâtes dans une grande casserole d’eau bouillante salée.", "Faire fondre doucement le bleu avec la crème.", "Égoutter les pâtes en gardant un peu d’eau de cuisson.", "Mélanger avec la sauce et parsemer de noix concassées."], "tip": "Privilégier les légumes de saison et conserver les restes rapidement au réfrigérateur."},
+"Poêlée de pommes de terre, champignons et œufs":{"items": [["Pommes de terre", 800, "g"], ["Champignons", 250, "g"], ["Œufs", 4, "pièces"], ["Oignon", 1, "pièce"], ["Persil", 1, "bouquet"]], "steps": ["Cuire les pommes de terre en dés 10 minutes à l’eau puis égoutter.", "Faire dorer l’oignon et les champignons émincés dans une poêle.", "Ajouter les pommes de terre et faire colorer.", "Cuire les œufs au plat et servir avec la poêlée et le persil."], "tip": "Privilégier les légumes de saison et conserver les restes rapidement au réfrigérateur."},
+"Blanquette de poulet aux champignons":{"items": [["Poulet", 600, "g"], ["Champignons", 250, "g"], ["Carottes", 200, "g"], ["Oignon", 1, "pièce"], ["Crème", 15, "cl"], ["Bouillon de volaille", 50, "cl"], ["Farine", 20, "g"]], "steps": ["Couper le poulet en morceaux et les légumes en rondelles.", "Faire revenir doucement l’oignon, ajouter le poulet, les carottes et le bouillon.", "Couvrir et cuire 25 minutes. Ajouter les champignons à mi-cuisson.", "Lier avec la farine délayée dans un peu d’eau puis ajouter la crème. Mijoter quelques minutes."], "tip": "Privilégier les légumes de saison et conserver les restes rapidement au réfrigérateur."},
+"Hachis parmentier aux lentilles":{"items": [["Lentilles vertes", 250, "g"], ["Pommes de terre", 800, "g"], ["Carottes", 150, "g"], ["Oignon", 1, "pièce"], ["Lait", 15, "cl"], ["Beurre", 30, "g"]], "steps": ["Cuire les lentilles dans l’eau avec les carottes en dés.", "Cuire les pommes de terre épluchées puis les écraser avec lait et beurre.", "Faire revenir l’oignon et mélanger aux lentilles égouttées.", "Étaler les lentilles dans un plat, couvrir de purée et gratiner 15 minutes."], "tip": "Privilégier les légumes de saison et conserver les restes rapidement au réfrigérateur."},
+"Soufflé au fromage et salade d’hiver":{"items": [["Œufs", 4, "pièces"], ["Lait", 25, "cl"], ["Farine", 40, "g"], ["Beurre", 40, "g"], ["Comté", 120, "g"], ["Salade", 1, "pièce"]], "steps": ["Préchauffer le four à 190 °C et beurrer un moule à soufflé.", "Réaliser une béchamel épaisse avec beurre, farine et lait. Ajouter le comté.", "Incorporer les jaunes puis les blancs montés en neige délicatement.", "Cuire 25 à 30 minutes sans ouvrir le four. Servir immédiatement avec la salade."], "tip": "Privilégier les légumes de saison et conserver les restes rapidement au réfrigérateur."},
+"Potée au chou et aux saucisses":{"items": [["Chou vert", 1, "pièce"], ["Saucisses fumées", 4, "pièces"], ["Carottes", 300, "g"], ["Pommes de terre", 600, "g"], ["Navets", 2, "pièces"], ["Oignon", 1, "pièce"]], "steps": ["Laver et couper le chou en quartiers. Éplucher les légumes.", "Blanchir le chou 5 minutes puis égoutter.", "Mettre chou, carottes, navets et oignon dans une marmite d’eau. Cuire 25 minutes.", "Ajouter les saucisses et les pommes de terre. Poursuivre 20 minutes et vérifier la cuisson."], "tip": "Privilégier les légumes de saison et conserver les restes rapidement au réfrigérateur."},
+"Lasagnes aux épinards et ricotta":{"items": [["Feuilles de lasagnes", 250, "g"], ["Épinards", 400, "g"], ["Ricotta", 250, "g"], ["Tomates concassées", 400, "g"], ["Fromage râpé", 100, "g"], ["Oignon", 1, "pièce"]], "steps": ["Faire revenir l’oignon, ajouter les tomates et laisser mijoter 10 minutes.", "Faire tomber les épinards et les mélanger à la ricotta.", "Monter les lasagnes en alternant sauce tomate, feuilles et mélange épinards-ricotta.", "Terminer par le fromage et cuire 35 minutes à 180 °C."], "tip": "Privilégier les légumes de saison et conserver les restes rapidement au réfrigérateur."},
+"Cabillaud en croûte de moutarde et purée":{"items": [["Cabillaud", 500, "g"], ["Moutarde", 2, "c. à soupe"], ["Chapelure", 50, "g"], ["Pommes de terre", 800, "g"], ["Lait", 15, "cl"], ["Beurre", 30, "g"]], "steps": ["Préchauffer le four à 190 °C et déposer le cabillaud dans un plat.", "Mélanger moutarde et chapelure, répartir sur le poisson.", "Cuire 15 à 18 minutes selon l’épaisseur.", "Cuire les pommes de terre, les écraser avec lait et beurre et servir avec le poisson."], "tip": "Privilégier les légumes de saison et conserver les restes rapidement au réfrigérateur."},
+"Gratin de butternut et pommes de terre":{"items": [["Butternut", 600, "g"], ["Pommes de terre", 500, "g"], ["Crème", 20, "cl"], ["Fromage râpé", 100, "g"], ["Ail", 1, "gousse"]], "steps": ["Préchauffer le four à 180 °C.", "Éplucher la butternut et les pommes de terre puis couper en fines tranches.", "Frotter un plat avec l’ail, disposer les légumes et assaisonner.", "Verser la crème, ajouter le fromage et cuire 35 à 40 minutes."], "tip": "Privilégier les légumes de saison et conserver les restes rapidement au réfrigérateur."},
+"Ragoût de haricots blancs aux légumes":{"items": [["Haricots blancs", 500, "g"], ["Carottes", 250, "g"], ["Poireaux", 200, "g"], ["Tomates concassées", 200, "g"], ["Oignon", 1, "pièce"], ["Bouillon de légumes", 50, "cl"]], "steps": ["Émincer l’oignon et couper les légumes en morceaux.", "Faire revenir l’oignon, ajouter carottes et poireaux.", "Ajouter les haricots égouttés, les tomates et le bouillon.", "Laisser mijoter 25 minutes et rectifier l’assaisonnement."], "tip": "Privilégier les légumes de saison et conserver les restes rapidement au réfrigérateur."},
+"Croque montagnard au reblochon":{"items": [["Pain de mie", 8, "tranches"], ["Jambon cru", 4, "tranches"], ["Reblochon", 160, "g"], ["Oignons", 1, "pièce"], ["Crème", 4, "c. à soupe"]], "steps": ["Préchauffer le four à 200 °C.", "Faire fondre doucement l’oignon émincé.", "Garnir le pain avec crème, oignon, jambon cru et reblochon.", "Refermer et faire dorer au four 8 à 10 minutes."], "tip": "Privilégier les légumes de saison et conserver les restes rapidement au réfrigérateur."},
+"Sauté de porc aux pruneaux et carottes":{"items": [["Porc à mijoter", 600, "g"], ["Pruneaux", 120, "g"], ["Carottes", 300, "g"], ["Oignon", 1, "pièce"], ["Bouillon", 40, "cl"], ["Farine", 1, "c. à soupe"]], "steps": ["Fariner légèrement les morceaux de porc et les faire dorer.", "Ajouter l’oignon émincé et les carottes en rondelles.", "Mouiller avec le bouillon, couvrir et mijoter 35 minutes.", "Ajouter les pruneaux et poursuivre 10 minutes."], "tip": "Privilégier les légumes de saison et conserver les restes rapidement au réfrigérateur."},
+"Gratin de polenta aux champignons":{"items": [["Polenta", 250, "g"], ["Champignons", 300, "g"], ["Lait", 50, "cl"], ["Eau", 50, "cl"], ["Fromage râpé", 100, "g"], ["Ail", 1, "gousse"]], "steps": ["Cuire la polenta dans le mélange eau-lait en remuant selon le paquet.", "Faire revenir les champignons avec l’ail.", "Étaler la polenta dans un plat et répartir les champignons dessus.", "Ajouter le fromage et gratiner 10 à 15 minutes."], "tip": "Privilégier les légumes de saison et conserver les restes rapidement au réfrigérateur."},
+"Croziflette aux champignons":{"items": [["Crozets", 300, "g"], ["Champignons", 250, "g"], ["Oignon", 1, "pièce"], ["Crème", 15, "cl"], ["Reblochon", 200, "g"]], "steps": ["Cuire les crozets dans l’eau bouillante puis égoutter.", "Faire revenir l’oignon et les champignons émincés.", "Mélanger les crozets, les légumes et la crème dans un plat.", "Déposer le reblochon en tranches et gratiner 15 minutes à 190 °C."], "tip": "Privilégier les légumes de saison et conserver les restes rapidement au réfrigérateur."},
+"Soupe à l’oignon gratinée":{"items": [["Oignons", 600, "g"], ["Bouillon de légumes", 100, "cl"], ["Pain", 4, "tranches"], ["Comté", 120, "g"], ["Beurre", 30, "g"], ["Farine", 1, "c. à soupe"]], "steps": ["Émincer finement les oignons et les faire blondir doucement dans le beurre.", "Ajouter la farine, mélanger puis verser le bouillon.", "Laisser mijoter 25 à 30 minutes et rectifier l’assaisonnement.", "Répartir en bols, ajouter le pain et le comté puis gratiner au four."], "tip": "Privilégier les légumes de saison et conserver les restes rapidement au réfrigérateur."},
+"Crumble salé de légumes racines et chèvre":{"items": [["Carottes", 300, "g"], ["Panais", 300, "g"], ["Pommes de terre", 300, "g"], ["Chèvre", 120, "g"], ["Farine", 100, "g"], ["Beurre", 70, "g"]], "steps": ["Préchauffer le four à 180 °C et couper les légumes en petits dés.", "Précuire les légumes 10 minutes à la vapeur ou à l’eau.", "Répartir les légumes et le chèvre dans un plat.", "Sabler farine et beurre froid, répartir sur les légumes et cuire 25 minutes."], "tip": "Privilégier les légumes de saison et conserver les restes rapidement au réfrigérateur."},
+"Paupiettes de veau aux champignons":{"items": [["Paupiettes de veau", 4, "pièces"], ["Champignons", 250, "g"], ["Oignon", 1, "pièce"], ["Crème", 15, "cl"], ["Bouillon de volaille", 25, "cl"], ["Farine", 1, "c. à soupe"]], "steps": ["Fariner légèrement les paupiettes et les faire dorer sur toutes les faces.", "Ajouter l’oignon émincé et les champignons.", "Verser le bouillon, couvrir et laisser mijoter 30 à 35 minutes.", "Ajouter la crème en fin de cuisson et laisser réduire quelques minutes."], "tip": "Privilégier les légumes de saison et conserver les restes rapidement au réfrigérateur."}
+>
